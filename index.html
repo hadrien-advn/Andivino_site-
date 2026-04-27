@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Andivino — Vin des Andes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --cream:#F2EAE0;--cream-d:#E6DDD0;--cream-l:#FAF6F1;
+  --noir:#14100C;--charbon:#3C3835;
+  --bdx:#6E1828;--bdx-d:#521220;
+  --or:#C4A44A;--or-l:#D9BC74;
+  --gris:#8A8278;--gris-l:#C0BBB5;
+  --fd:'Cormorant Garamond',Georgia,serif;
+  --fb:'DM Sans',system-ui,sans-serif;
+  --e:.3s ease;
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--fb);background:var(--cream-l);color:var(--noir);overflow-x:hidden;line-height:1.7}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:500;display:flex;align-items:center;justify-content:space-between;padding:1.4rem 4rem;background:rgba(250,246,241,.97);backdrop-filter:blur(12px);box-shadow:0 1px 0 rgba(196,164,74,.15);transition:padding var(--e),box-shadow var(--e)}
+nav.scrolled{padding:1rem 4rem;box-shadow:0 1px 0 rgba(196,164,74,.25)}
+.nl{display:flex;align-items:center;gap:.9rem;text-decoration:none}
+.nl-name{font-family:var(--fd);font-size:1.1rem;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--or);display:block}
+.nl-sub{font-size:.52rem;letter-spacing:.3em;text-transform:uppercase;color:var(--bdx);display:block;margin-top:.1rem}
+.nlinks{display:flex;align-items:center;gap:2.5rem;list-style:none}
+.nlinks a{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--charbon);text-decoration:none;transition:color var(--e)}
+.nlinks a:hover{color:var(--bdx)}
+.nright{display:flex;align-items:center;gap:1.2rem}
+.btn-cart{position:relative;background:none;border:none;cursor:pointer;color:var(--noir);padding:.4rem;display:flex;align-items:center}
+.cbadge{position:absolute;top:-2px;right:-2px;background:var(--bdx);color:#fff;font-size:.5rem;width:16px;height:16px;border-radius:50%;display:none;align-items:center;justify-content:center;font-weight:700}
+.cbadge.on{display:flex}
+.nav-cta{font-size:.63rem;letter-spacing:.16em;text-transform:uppercase;color:var(--cream-l);background:var(--bdx);padding:.65rem 1.6rem;text-decoration:none;transition:background var(--e);white-space:nowrap}
+.nav-cta:hover{background:var(--bdx-d)}
+
+/* ── HERO ── */
+.hero{height:100vh;min-height:600px;position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:0 4rem 5.5rem}
+.hero-bg{position:absolute;inset:0;background-image:url('vignes-hero.jpeg');background-size:cover;background-position:center 55%}
+.hero-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(to right,rgba(20,16,12,.58) 0%,rgba(20,16,12,.28) 58%,rgba(20,16,12,.04) 100%),linear-gradient(to top,rgba(20,16,12,.68) 0%,transparent 55%)}
+.hero-c{position:relative;z-index:2;max-width:680px}
+.hero-ey{display:flex;align-items:center;gap:.8rem;margin-bottom:1.4rem}
+.hero-ey-line{width:28px;height:1px;background:var(--or)}
+.hero-ey span{font-size:.6rem;letter-spacing:.28em;text-transform:uppercase;color:var(--or)}
+.hero h1{font-family:var(--fd);font-size:clamp(3rem,6vw,5.5rem);font-weight:300;color:var(--cream-l);line-height:1.04;margin-bottom:1.4rem}
+.hero h1 em{font-style:italic;display:block}
+.hero h1 strong{font-weight:500;display:block}
+.hero-sub{font-size:.9rem;font-weight:300;color:rgba(250,246,241,.65);max-width:400px;line-height:1.85;margin-bottom:2.5rem}
+.hero-ctas{display:flex;gap:1rem;flex-wrap:wrap}
+.btn-p{font-size:.63rem;letter-spacing:.18em;text-transform:uppercase;color:var(--cream-l);background:var(--bdx);border:1px solid var(--bdx);padding:.85rem 2rem;text-decoration:none;display:inline-block;transition:all var(--e);cursor:pointer}
+.btn-p:hover{background:var(--bdx-d)}
+.btn-o{font-size:.63rem;letter-spacing:.18em;text-transform:uppercase;color:var(--cream-l);background:transparent;border:1px solid rgba(250,246,241,.4);padding:.85rem 2rem;text-decoration:none;display:inline-block;transition:border-color var(--e)}
+.btn-o:hover{border-color:var(--cream-l)}
+.hero-ind{position:absolute;bottom:2.5rem;right:4rem;z-index:2;display:flex;flex-direction:column;align-items:center;gap:.5rem;opacity:.45}
+.hero-ind span{font-size:.5rem;letter-spacing:.22em;text-transform:uppercase;color:var(--cream-l);writing-mode:vertical-rl}
+.hero-ind-l{width:1px;height:44px;background:var(--cream-l);animation:lp 2s ease-in-out infinite}
+@keyframes lp{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* ── STATS BAR ── */
+.stats-bar{background:var(--noir);padding:1.6rem 4rem;display:flex;justify-content:center;gap:4rem;flex-wrap:wrap}
+.stat-it{display:flex;flex-direction:column;align-items:center;gap:.25rem}
+.stat-v{font-family:var(--fd);font-size:2rem;font-weight:300;color:var(--or);line-height:1}
+.stat-v sup{font-size:1.1rem}
+.stat-l{font-size:.55rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(250,246,241,.38)}
+
+/* ── SHARED ── */
+.si{max-width:1160px;margin:0 auto;padding:0 4rem}
+.sl{font-size:.58rem;letter-spacing:.28em;text-transform:uppercase;color:var(--bdx);display:flex;align-items:center;gap:.7rem;margin-bottom:.9rem}
+.sl::before{content:'';width:18px;height:1px;background:var(--bdx)}
+.sl.or{color:var(--or)}.sl.or::before{background:var(--or)}
+.fi{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
+.fi.d1{transition-delay:.12s}.fi.d2{transition-delay:.24s}.fi.d3{transition-delay:.36s}
+.fi.show{opacity:1;transform:none}
+
+/* ── PHILOSOPHIE ── */
+.s-philo{padding:7.5rem 0;background:var(--cream-l)}
+.philo-g{display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:center}
+.philo-t h2{font-family:var(--fd);font-size:clamp(2rem,3.8vw,3.2rem);font-weight:300;line-height:1.12;margin-bottom:1.8rem;color:var(--charbon)}
+.philo-t h2 em{font-style:italic;color:var(--bdx)}
+.philo-t p{font-size:.9rem;line-height:1.9;color:var(--gris);margin-bottom:1.1rem}
+.philo-t p strong{color:var(--charbon);font-weight:500}
+.philo-founders{display:flex;gap:1rem;margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--cream-d);flex-wrap:wrap}
+.philo-founders span{font-family:var(--fd);font-style:italic;font-size:.95rem;color:var(--charbon)}
+.philo-img{position:relative;overflow:hidden;aspect-ratio:4/5;border-radius:2px}
+.philo-img img{width:100%;height:100%;object-fit:cover;transition:transform .6s ease}
+.philo-img:hover img{transform:scale(1.03)}
+.philo-cap{position:absolute;bottom:0;left:0;right:0;padding:1rem 1.2rem;background:rgba(250,246,241,.93);font-size:.68rem;font-style:italic;color:var(--charbon);letter-spacing:.03em}
+
+/* ── QUOTE BAND ── */
+.qband{background:var(--cream-d);padding:6rem 4rem;text-align:center}
+.qband blockquote{font-family:var(--fd);font-size:clamp(1.5rem,3.2vw,2.6rem);font-style:italic;font-weight:300;color:var(--charbon);max-width:820px;margin:0 auto 1.2rem;line-height:1.32}
+.qband cite{font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--bdx)}
+
+/* ── CAROUSEL ── */
+.carousel{height:48vh;min-height:320px;position:relative;overflow:hidden}
+.carousel-track{display:flex;height:100%;transition:transform .7s cubic-bezier(.4,0,.2,1)}
+.carousel-slide{flex-shrink:0;width:100%;height:100%}
+.carousel-slide img{width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+.carousel-btn{position:absolute;top:50%;transform:translateY(-50%);z-index:10;background:rgba(250,246,241,.85);border:none;cursor:pointer;width:40px;height:40px;display:flex;align-items:center;justify-content:center;transition:background var(--e)}
+.carousel-btn:hover{background:rgba(250,246,241,1)}
+.carousel-btn.prev{left:1.2rem}
+.carousel-btn.next{right:1.2rem}
+.carousel-dots{position:absolute;bottom:.9rem;left:50%;transform:translateX(-50%);display:flex;gap:.4rem;z-index:10}
+.carousel-dot{width:6px;height:6px;border-radius:50%;background:rgba(250,246,241,.5);cursor:pointer;border:none;transition:background var(--e)}
+.carousel-dot.active{background:rgba(250,246,241,.95)}
+
+/* ── BODEGA ── */
+.s-bodega{padding:7.5rem 0;background:var(--cream-l)}
+.bodega-g{display:grid;grid-template-columns:1fr 1.15fr;gap:5.5rem;align-items:start}
+.bodega-map{position:sticky;top:6rem}
+.bodega-map img{width:100%;max-width:460px}
+.bodega-c h2{font-family:var(--fd);font-size:clamp(2rem,3.5vw,3rem);font-weight:300;color:var(--charbon);margin-bottom:.3rem}
+.bodega-loc{font-family:var(--fd);font-style:italic;font-size:1.05rem;color:var(--bdx);margin-bottom:2rem}
+.bodega-c p{font-size:.88rem;line-height:1.9;color:var(--gris);margin-bottom:1rem}
+.bodega-facts{display:grid;grid-template-columns:1fr 1fr;gap:1rem;border-top:1px solid var(--cream-d);padding-top:2rem;margin-top:2rem}
+.fact .fl{font-size:.55rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gris);margin-bottom:.15rem}
+.fact .fv{font-size:.85rem;color:var(--charbon);font-weight:500}
+
+/* ── VINS ── */
+.s-vins{padding:7.5rem 0;background:var(--cream)}
+.vins-hd{text-align:center;margin-bottom:4rem}
+.vins-hd h2{font-family:var(--fd);font-size:clamp(2.3rem,4.5vw,4rem);font-weight:300;color:var(--charbon)}
+.vins-hd h2 em{font-style:italic}
+.vins-g{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;max-width:1200px;margin:0 auto}
+.wcard{background:var(--cream-l);padding:2.5rem 2rem;display:flex;flex-direction:column;cursor:pointer;transition:box-shadow var(--e),transform var(--e)}
+.wcard:hover{box-shadow:0 16px 48px rgba(20,16,12,.1);z-index:2;transform:translateY(-3px)}
+.wc-vin{font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:var(--bdx);margin-bottom:.4rem}
+.wc-nm{font-family:var(--fd);font-size:1.5rem;font-weight:300;font-style:italic;color:var(--charbon);line-height:1.1;margin-bottom:.25rem}
+.wc-bod{font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gris);margin-bottom:1.8rem}
+.wc-bot{flex:1;display:flex;align-items:center;justify-content:center;padding:1rem 0;min-height:160px}
+.wc-desc{font-size:.78rem;line-height:1.75;color:var(--gris);border-top:1px solid var(--cream-d);padding-top:1.2rem;margin-top:1.2rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.wc-ft{display:flex;justify-content:space-between;align-items:flex-end;margin-top:1.5rem}
+.wc-px{font-family:var(--fd);font-size:1.5rem;font-weight:400;color:var(--charbon);line-height:1}
+.wc-px-old{font-size:.9rem;text-decoration:line-through;color:var(--gris-l);display:block;margin-bottom:.1rem}
+.wc-px-lbl{font-size:.56rem;letter-spacing:.08em;color:var(--gris);font-family:var(--fb);display:block;margin-top:.15rem}
+.btn-add{font-size:.58rem;letter-spacing:.15em;text-transform:uppercase;color:var(--cream-l);background:var(--bdx);border:none;padding:.6rem 1.1rem;cursor:pointer;transition:background var(--e);flex-shrink:0}
+.btn-add:hover{background:var(--bdx-d)}
+.wsoon{background:var(--cream-d);border:1px dashed rgba(139,130,120,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:3rem 1.5rem;min-height:420px}
+.soon-b{background:var(--or);font-size:.52rem;letter-spacing:.22em;text-transform:uppercase;color:#fff;padding:.32rem .85rem;display:inline-block;margin-bottom:1.5rem}
+.wsoon h3{font-family:var(--fd);font-size:1.4rem;font-weight:300;font-style:italic;color:var(--charbon);margin-bottom:.3rem}
+.wsoon .sr{font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gris);margin-bottom:1.2rem}
+.wsoon p{font-size:.78rem;line-height:1.7;color:var(--gris);max-width:190px;margin:0 auto}
+
+/* ── DÉGUSTATIONS ── */
+.s-deg{padding:7.5rem 0;background:var(--charbon)}
+.deg-in{max-width:1100px;margin:0 auto;padding:0 4rem}
+.deg-grid{display:grid;grid-template-columns:1fr 1.15fr;gap:4.5rem;align-items:start}
+.deg-photo{border-radius:2px;overflow:hidden;aspect-ratio:4/3}
+.deg-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.deg-intro{font-size:.88rem;line-height:1.85;color:rgba(250,246,241,.58);margin-bottom:2rem;font-style:italic;font-family:var(--fd);font-size:1.05rem}
+.deg-hd h2{font-family:var(--fd);font-size:clamp(2rem,4vw,3.3rem);font-weight:300;font-style:italic;color:var(--cream-l);margin-bottom:1.2rem}
+.deg-tabs{display:inline-flex;border:1px solid rgba(250,246,241,.18);margin-bottom:1.5rem}
+.dtab{font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;padding:.65rem 1.4rem;cursor:pointer;background:none;border:none;color:rgba(250,246,241,.4);transition:all var(--e)}
+.dtab.active{background:var(--bdx);color:var(--cream-l)}
+.deg-list{display:flex;flex-direction:column;gap:2px}
+.ditem{background:rgba(250,246,241,.05);border-left:2px solid transparent;padding:1.8rem 2rem;display:grid;grid-template-columns:72px 1fr auto;gap:2rem;align-items:center;transition:all var(--e)}
+.ditem:hover{background:rgba(250,246,241,.09);border-left-color:var(--or)}
+.ddate{text-align:center;flex-shrink:0}
+.dday{font-family:var(--fd);font-size:2.4rem;font-weight:300;color:var(--or);line-height:1}
+.dmon{font-size:.55rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(250,246,241,.38)}
+.dinfo h3{font-family:var(--fd);font-size:1.15rem;color:var(--cream-l);margin-bottom:.4rem}
+.dmeta{font-size:.7rem;color:rgba(250,246,241,.48);display:flex;gap:1.2rem;flex-wrap:wrap}
+.btn-or{font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;color:var(--or);border:1px solid rgba(196,164,74,.35);padding:.55rem 1.1rem;background:none;cursor:pointer;text-decoration:none;display:inline-block;white-space:nowrap;transition:all var(--e)}
+.btn-or:hover{background:var(--or);color:var(--charbon)}
+.deg-empty{text-align:center;padding:3rem;font-family:var(--fd);font-style:italic;color:rgba(250,246,241,.28);font-size:1.1rem}
+
+/* ── CHRONIQUES ── */
+.s-chron{padding:7.5rem 0;background:var(--cream-l)}
+.chron-in{max-width:1140px;margin:0 auto;padding:0 4rem}
+.chron-hd{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:3.5rem}
+.chron-hd h2{font-family:var(--fd);font-size:clamp(2rem,3.8vw,3.2rem);font-weight:300;font-style:italic;color:var(--charbon)}
+.lall{font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:var(--bdx);text-decoration:none;display:flex;align-items:center;gap:.4rem;transition:gap var(--e)}
+.lall:hover{gap:.8rem}
+.chron-g{display:grid;grid-template-columns:1.65fr 1fr 1fr;gap:2.5rem}
+.ccard{text-decoration:none;color:inherit;display:block}
+.cimg{aspect-ratio:16/9;background:var(--cream-d);overflow:hidden;margin-bottom:1.1rem;position:relative;display:flex;align-items:center;justify-content:center}
+.cimg-ph{font-family:var(--fd);font-style:italic;font-size:3.5rem;color:var(--gris-l)}
+.ccard:hover .cimg-inner{transform:scale(1.04)}
+.cimg-inner{width:100%;height:100%;object-fit:cover;transition:transform .5s ease;position:absolute;inset:0}
+.ccat{font-size:.55rem;letter-spacing:.2em;text-transform:uppercase;color:var(--bdx);margin-bottom:.4rem}
+.ctit{font-family:var(--fd);font-size:1.1rem;line-height:1.3;color:var(--charbon);margin-bottom:.4rem}
+.ccard:first-child .ctit{font-size:1.35rem}
+.cres{font-size:.78rem;line-height:1.75;color:var(--gris)}
+.cdat{font-size:.58rem;color:var(--gris-l);margin-top:.8rem}
+
+/* ── B2B ── */
+.s-b2b{padding:5.5rem 0;background:var(--bdx)}
+.b2b-in{max-width:960px;margin:0 auto;padding:0 4rem;display:flex;justify-content:space-between;align-items:center;gap:3rem;flex-wrap:wrap}
+.b2b-t h2{font-family:var(--fd);font-size:clamp(1.7rem,3vw,2.4rem);font-weight:300;font-style:italic;color:var(--cream-l);margin-bottom:.8rem}
+.b2b-t p{font-size:.85rem;line-height:1.8;color:rgba(250,246,241,.68)}
+.btn-b2b{font-size:.63rem;letter-spacing:.18em;text-transform:uppercase;color:var(--bdx);background:var(--cream-l);padding:1rem 2.2rem;text-decoration:none;display:inline-block;white-space:nowrap;flex-shrink:0;transition:background var(--e)}
+.btn-b2b:hover{background:var(--cream)}
+
+/* ── RÉSEAUX SOCIAUX ── */
+.s-social{padding:5rem 0;background:var(--cream-d);text-align:center}
+.s-social h2{font-family:var(--fd);font-size:clamp(1.6rem,3vw,2.4rem);font-weight:300;font-style:italic;color:var(--charbon);margin-bottom:.5rem}
+.s-social p{font-size:.8rem;letter-spacing:.08em;color:var(--gris);margin-bottom:2.5rem}
+.social-links{display:flex;justify-content:center;align-items:center;gap:2rem;flex-wrap:wrap}
+.social-link{display:flex;flex-direction:column;align-items:center;gap:.7rem;text-decoration:none;color:var(--charbon);transition:color var(--e)}
+.social-link:hover{color:var(--bdx)}
+.social-icon{width:52px;height:52px;border:1px solid var(--cream);border-radius:50%;display:flex;align-items:center;justify-content:center;transition:border-color var(--e),background var(--e)}
+.social-link:hover .social-icon{border-color:var(--bdx);background:rgba(110,24,40,.06)}
+.social-link.soon{opacity:.42;cursor:default;pointer-events:none}
+.social-name{font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;color:inherit}
+
+/* ── FOOTER ── */
+footer{background:var(--noir);padding:4.5rem}
+.ft-in{max-width:1140px;margin:0 auto;display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:3rem}
+.ft-br p{font-size:.75rem;line-height:1.75;color:rgba(250,246,241,.35);margin-top:1rem}
+.ft-col h4{font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:var(--or);margin-bottom:1.2rem}
+.ft-col a,.ft-col p{display:block;font-size:.75rem;line-height:1.7;color:rgba(250,246,241,.43);text-decoration:none;margin-bottom:.35rem;transition:color var(--e)}
+.ft-col a:hover{color:var(--cream-l)}
+.ft-btm{border-top:1px solid rgba(250,246,241,.08);margin-top:3rem;padding-top:1.8rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+.ft-btm p,.ft-btm a{font-size:.6rem;color:rgba(250,246,241,.28);text-decoration:none}
+.ft-btm a:hover{color:rgba(250,246,241,.6)}
+.ft-links{display:flex;gap:1.5rem}
+
+/* ── WINE MODAL ── */
+.moverlay{display:none;position:fixed;inset:0;z-index:900;background:rgba(20,16,12,.78);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:1.5rem}
+.moverlay.open{display:flex}
+.mbox{background:var(--cream-l);max-width:820px;width:100%;max-height:90vh;overflow-y:auto;padding:3rem;position:relative}
+.mcl{position:absolute;top:1.2rem;right:1.2rem;background:none;border:none;cursor:pointer;font-size:1.3rem;color:var(--gris);line-height:1;transition:color var(--e)}
+.mcl:hover{color:var(--noir)}
+.mgrid{display:grid;grid-template-columns:180px 1fr;gap:2.5rem;align-items:start}
+.m-vin{font-size:.6rem;letter-spacing:.22em;text-transform:uppercase;color:var(--bdx);margin-bottom:.5rem}
+.m-nm{font-family:var(--fd);font-size:2rem;font-weight:300;font-style:italic;color:var(--charbon);margin-bottom:1.5rem;line-height:1.1}
+.m-desc{font-size:.85rem;line-height:1.85;color:var(--gris);margin-bottom:1.5rem}
+.m-specs{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;border-top:1px solid var(--cream-d);border-bottom:1px solid var(--cream-d);padding:1.3rem 0;margin-bottom:1.5rem}
+.msp .msl{font-size:.52rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gris);margin-bottom:.12rem}
+.msp .msv{font-size:.8rem;color:var(--charbon);font-weight:500}
+.m-ft{display:flex;justify-content:space-between;align-items:center}
+.m-px-l{font-size:.57rem;color:var(--gris);display:block;margin-bottom:.2rem}
+.m-px{font-family:var(--fd);font-size:2rem;font-weight:400;color:var(--charbon)}
+.m-px-old{font-size:1.1rem;text-decoration:line-through;color:var(--gris-l);margin-right:.3rem}
+.scores-row{display:flex;gap:1.5rem;margin-bottom:1.5rem;flex-wrap:wrap}
+.score-it{text-align:center}
+.score-pts{font-family:var(--fd);font-size:1.5rem;font-weight:300;color:var(--charbon);line-height:1}
+.score-src{font-size:.52rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gris)}
+
+#toast{position:fixed;bottom:2rem;right:2rem;background:var(--bdx);color:var(--cream-l);padding:.75rem 1.5rem;font-size:.68rem;letter-spacing:.06em;z-index:2000;opacity:0;transition:opacity .3s;pointer-events:none}
+
+/* RESPONSIVE */
+@media(max-width:960px){
+  nav,nav.scrolled{padding:1.2rem 1.5rem}
+  .nlinks{display:none}
+  .hero{padding:0 1.5rem 4rem}
+  .hero-ind{right:1.5rem}
+  .stats-bar{padding:1.5rem;gap:2rem}
+  .si,.deg-in,.chron-in,.b2b-in{padding:0 1.5rem}
+  .philo-g,.bodega-g{grid-template-columns:1fr}
+  .bodega-map{position:static}
+  .vins-g{grid-template-columns:1fr 1fr;max-width:640px;margin:0 auto}
+  .chron-g{grid-template-columns:1fr}
+  .chron-hd{flex-direction:column;align-items:flex-start;gap:1rem}
+  .ft-in{grid-template-columns:1fr 1fr;gap:2rem}
+  footer{padding:3rem 1.5rem}
+  .ditem{grid-template-columns:60px 1fr;row-gap:1rem}
+  .ditem > *:last-child{grid-column:1/-1}
+  .mgrid{grid-template-columns:1fr}
+  .b2b-in{flex-direction:column;text-align:center}
+}
+@media(max-width:600px){
+  .vins-g{grid-template-columns:1fr}
+}
+
+
+
+
+</style>
+</head>
+<body>
+
+<!-- ────────────────── NAV ────────────────── -->
+<nav id="nav">
+  <a href="index.html" class="nl">
+    <img src="logo-sans-fond.png" alt="Andivino" style="height:50px;width:auto">
+    <img src="Ecriture-sans-fond.png" alt="Andivino Vin des Andes" style="height:32px;width:auto">
+  </a>
+  <ul class="nlinks">
+    <li><a href="#philosophie">Notre histoire</a></li>
+    <li><a href="#bodega">La Bodega</a></li>
+    <li><a href="#vins">Les vins</a></li>
+    <li><a href="#degustations">Dégustations</a></li>
+    <li><a href="#chroniques">Chroniques</a></li>
+  </ul>
+  <div class="nright">
+    <button class="btn-cart" id="cartBtn" title="Panier">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+      <span class="cbadge" id="cartBadge">0</span>
+    </button>
+    <a href="commande.html" class="nav-cta">Commander</a>
+  </div>
+</nav>
+
+<!-- ────────────────── HERO ────────────────── -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-c">
+    <div class="hero-ey"><div class="hero-ey-line"></div><span>Bodega Poesía — Luján de Cuyo, Mendoza</span></div>
+    <h1><em>Du terroir argentin,</em><strong>à votre table.</strong></h1>
+    <p class="hero-sub">Des vins de caractère importés par trois passionnés qui ont vécu en Argentine. Le lien humain au service du terroir.</p>
+    <div class="hero-ctas">
+      <a href="#vins" class="btn-p">Découvrir nos vins</a>
+      <a href="commande.html" class="btn-o">Commander</a>
+    </div>
+  </div>
+  <div class="hero-ind"><div class="hero-ind-l"></div><span>Défiler</span></div>
+</section>
+
+<!-- ────────────────── STATS ────────────────── -->
+<div class="stats-bar">
+  <div class="stat-it"><span class="stat-v">900<sup>m</sup></span><span class="stat-l">Altitude</span></div>
+  <div class="stat-it"><span class="stat-v">1935</span><span class="stat-l">Plantation franc de pied</span></div>
+  <div class="stat-it"><span class="stat-v">13<sup>ha</sup></span><span class="stat-l">Superficie totale</span></div>
+  <div class="stat-it"><span class="stat-v">96<sup>pts</sup></span><span class="stat-l">Wine Advocate</span></div>
+  <div class="stat-it"><span class="stat-v">0</span><span class="stat-l">Produits chimiques</span></div>
+</div>
+
+<!-- ────────────────── PHILOSOPHIE ────────────────── -->
+<section class="s-philo" id="philosophie">
+  <div class="si">
+    <div class="philo-g">
+      <div class="philo-t fi">
+        <div class="sl">Notre histoire</div>
+        <h2>Trois passionnés.<br>Un terroir <em>à transmettre.</em></h2>
+        <p>Andivino est née d'une expérience partagée : celle de trois amis — <strong>Gaspard, Esteban et Hadrien</strong> — qui ont vécu en Argentine et ont été profondément marqués par la profondeur des vins de Mendoza.</p>
+        <p>Nous avons marché dans ces vignes, rencontré les vignerons, compris ce terroir de l'intérieur. De retour en France, l'idée s'est imposée : partager ces vins d'exception, souvent méconnus, non pas comme négociants anonymes, mais comme des passionnés qui racontent une histoire vraie.</p>
+        <p>Notre sélection débute avec la <strong>Bodega Poesía</strong>, propriété franco-argentine de Luján de Cuyo — un domaine d'une exigence rare, dont nous partageons entièrement la vision.</p>
+        <div class="philo-founders"><span>Gaspard,</span><span>Esteban</span><span>&amp; Hadrien</span></div>
+      </div>
+      <div class="philo-img fi d1">
+        <img src="Ecriture-sans-fond.png" alt="Dégustation Andivino" onerror="this.style.display='none'">
+        <div class="philo-cap">Une dégustation Andivino — l'univers argentin, ici.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ────────────────── QUOTE ────────────────── -->
+<div class="qband">
+  <blockquote class="fi">« Nous avons vécu là-bas. Nous avons marché dans ces vignes.<br>Ces vins ont une histoire — et c'est aussi la nôtre. »</blockquote>
+  <cite>— Gaspard, Esteban &amp; Hadrien · Co-fondateurs d'Andivino</cite>
+</div>
+
+<!-- ────────────────── BODEGA ────────────────── -->
+<section class="s-bodega" id="bodega">
+  <div class="si">
+    <div class="bodega-g">
+      <div class="bodega-map fi">
+        <div class="sl">Notre partenaire</div>
+        <img src="Map-Mendoza.png" alt="Carte Mendoza — Bodega Poesía">
+      </div>
+      <div class="bodega-c fi d1">
+        <h2>Bodega Poesía</h2>
+        <div class="bodega-loc">Luján de Cuyo, Mendoza — 900 m d'altitude</div>
+        <p>Née en 2000 d'une rencontre entre passion bordelaise et terroir argentin, la Bodega Poesía est établie au cœur de la <em>Primera Zona</em> de Luján de Cuyo — première appellation d'origine officiellement reconnue en Amérique du Sud.</p>
+        <p>Les vignes, plantées en 1935 en franc de pied, produisent des raisins d'une concentration exceptionnelle, façonnés par un sol sablo-argileux unique et les contrastes thermiques du piedmont andin. Zéro traitement chimique. Vendanges entièrement manuelles, avec une sélection rigoureuse parcelle par parcelle.</p>
+        <p>Les barriques, foudres et cuves en inox furent importés d'Europe par les fondateurs, guidés par la même exigence qu'en Bordeaux. La philosophie est simple : laisser le terroir parler.</p>
+        <div class="bodega-facts">
+          <div class="fact"><div class="fl">Appellation</div><div class="fv">Luján de Cuyo</div></div>
+          <div class="fact"><div class="fl">Altitude</div><div class="fv">900 mètres</div></div>
+          <div class="fact"><div class="fl">Superficie</div><div class="fv">13 hectares</div></div>
+          <div class="fact"><div class="fl">Plantation</div><div class="fv">1935 — franc de pied</div></div>
+          <div class="fact"><div class="fl">Culture</div><div class="fv">Biologique &amp; durable</div></div>
+          <div class="fact"><div class="fl">Vendanges</div><div class="fv">Manuelles</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ────────────────── CAROUSEL ────────────────── -->
+<div class="carousel" id="carousel">
+  <div class="carousel-track" id="carouselTrack">
+    <div class="carousel-slide"><img src="finca.jpg"          alt="La finca"></div>
+    <div class="carousel-slide"><img src="POARG3.jpg"         alt="Vignes Argentine"></div>
+    <div class="carousel-slide"><img src="POARG1.jpg"         alt="Bodega Poesía"></div>
+    <div class="carousel-slide"><img src="vignes-bandeau.JPG" alt="Vignes Mendoza"></div>
+    <div class="carousel-slide"><img src="bandera.JPG"        alt="Argentine"></div>
+  </div>
+  <button class="carousel-btn prev" id="carPrev" aria-label="Précédent">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--charbon)" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+  </button>
+  <button class="carousel-btn next" id="carNext" aria-label="Suivant">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--charbon)" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+  </button>
+  <div class="carousel-dots" id="carDots"></div>
+</div>
+
+<script>
+(function(){
+  var track  = document.getElementById('carouselTrack');
+  var slides = track ? track.children : [];
+  var n      = slides.length;
+  var cur    = 0;
+  var timer;
+
+  var dotsEl = document.getElementById('carDots');
+  var dots   = [];
+  for (var i = 0; i < n; i++) {
+    var d = document.createElement('button');
+    d.className = 'carousel-dot' + (i === 0 ? ' active' : '');
+    d.setAttribute('data-i', i);
+    d.addEventListener('click', function(){ goTo(+this.getAttribute('data-i')); });
+    dotsEl.appendChild(d);
+    dots.push(d);
+  }
+
+  function goTo(idx) {
+    cur = (idx + n) % n;
+    track.style.transform = 'translateX(-' + (cur * 100) + '%)';
+    dots.forEach(function(d, i){ d.classList.toggle('active', i === cur); });
+    resetTimer();
+  }
+
+  function resetTimer() {
+    clearInterval(timer);
+    timer = setInterval(function(){ goTo(cur + 1); }, 5000);
+  }
+
+  document.getElementById('carPrev').addEventListener('click', function(){ goTo(cur - 1); });
+  document.getElementById('carNext').addEventListener('click', function(){ goTo(cur + 1); });
+  resetTimer();
+})();
+</script>
+
+<!-- ────────────────── VINS ────────────────── -->
+<section class="s-vins" id="vins">
+  <div class="si">
+    <div class="vins-hd fi">
+      <div class="sl" style="justify-content:center;margin-bottom:.8rem"><span>Notre sélection</span></div>
+      <h2>Trois cuvées, <em>un terroir.</em></h2>
+    </div>
+    <div class="vins-g" id="vinsGrid"></div>
+  </div>
+</section>
+
+<!-- ────────────────── DÉGUSTATIONS ────────────────── -->
+<section class="s-deg" id="degustations">
+  <div class="deg-in">
+    <div class="deg-hd fi">
+      <div class="sl or">Nos événements</div>
+      <h2>Dégustations</h2>
+    </div>
+    <div class="deg-grid">
+      <div>
+        <div class="deg-photo fi">
+          <img src="photo-quali-dégustation.jpeg" alt="Dégustation Andivino">
+        </div>
+        <p class="deg-intro" style="margin-top:1.8rem">Le terroir et la passion sont des choses qui se partagent — par la rencontre, par la convivialité, par le verre tendu à quelqu'un qui ne connaît pas encore. Venez nous rencontrer et déguster nos vins lors des événements que nous organisons régulièrement à Paris, Lyon et Marseille.</p>
+      </div>
+      <div>
+        <div class="deg-tabs">
+          <button class="dtab active" data-tab="upcoming">À venir</button>
+          <button class="dtab" data-tab="past">Passées</button>
+        </div>
+        <div class="deg-list" id="degList"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ────────────────── CHRONIQUES ────────────────── -->
+<section class="s-chron" id="chroniques">
+  <div class="chron-in">
+    <div class="chron-hd fi">
+      <div><div class="sl">Éducation &amp; récits</div><h2>Les chroniques</h2></div>
+      <a href="chroniques.html" class="lall">Toutes les chroniques →</a>
+    </div>
+    <div class="chron-g" id="chronGrid"></div>
+  </div>
+</section>
+
+<!-- ────────────────── B2B ────────────────── -->
+<section class="s-b2b" id="professionnels">
+  <div class="b2b-in">
+    <div class="b2b-t fi">
+      <h2>Restaurateurs &amp; cavistes,<br>travaillons ensemble.</h2>
+      <p>Vous êtes CHR, caviste ou professionnel des vins ? Andivino propose des tarifs dédiés et un accompagnement personnalisé pour référencer nos cuvées argentines dans votre établissement.</p>
+    </div>
+    <a href="/cdn-cgi/l/email-protection#64070b0a1005071024050a000d120d0a0b4a0216" class="btn-b2b">Nous contacter</a>
+  </div>
+</section>
+
+<!-- ────────────────── RÉSEAUX SOCIAUX ────────────────── -->
+<section class="s-social">
+  <h2>Rejoignez l'aventure</h2>
+  <p>Suivez-nous sur les réseaux</p>
+  <div class="social-links">
+
+    <a href="https://www.instagram.com/andivino.fr/" target="_blank" rel="noopener" class="social-link">
+      <div class="social-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+          <circle cx="12" cy="12" r="4.5"/>
+          <circle cx="17.5" cy="6.5" r=".8" fill="currentColor" stroke="none"/>
+        </svg>
+      </div>
+      <span class="social-name">Instagram</span>
+    </a>
+
+    <a href="https://www.linkedin.com/company/andivino/posts/?feedView=all" target="_blank" rel="noopener" class="social-link">
+      <div class="social-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6z"/>
+          <rect x="2" y="9" width="4" height="12"/>
+          <circle cx="4" cy="4" r="2"/>
+        </svg>
+      </div>
+      <span class="social-name">LinkedIn</span>
+    </a>
+
+    <div class="social-link soon" title="Bientôt disponible">
+      <div class="social-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/>
+        </svg>
+      </div>
+      <span class="social-name">Facebook — bientôt</span>
+    </div>
+
+  </div>
+</section>
+
+<!-- ────────────────── FOOTER ────────────────── -->
+<footer>
+  <div class="ft-in">
+    <div class="ft-br">
+      <div style="display:flex;align-items:center;gap:.8rem">
+        <svg viewBox="0 0 100 120" width="28" height="34" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="scftr"><path d="M50,2 C26,2 5,19 5,45 L5,81 Q5,106 50,118 Q95,106 95,81 L95,45 C95,19 74,2 50,2Z"/></clipPath></defs><path d="M50,2 C26,2 5,19 5,45 L5,81 Q5,106 50,118 Q95,106 95,81 L95,45 C95,19 74,2 50,2Z" fill="#6E1828"/><g fill="#F2EAE0" clip-path="url(#scftr)"><polygon points="50,63 44,2 56,2"/><polygon points="50,63 28,2 40,2"/><polygon points="50,63 9,15 19,7"/><polygon points="50,63 5,33 7,46"/><polygon points="50,63 60,2 72,2"/><polygon points="50,63 81,7 91,15"/><polygon points="50,63 93,33 95,46"/></g><circle cx="50" cy="63" r="12" fill="#6E1828" clip-path="url(#scftr)"/><circle cx="50" cy="63" r="12" fill="none" stroke="#F2EAE0" stroke-width="2.8" clip-path="url(#scftr)"/><path d="M5,90 L24,67 L37,80 L50,57 L63,74 L76,62 L95,88 L95,118 Q50,130 5,118Z" fill="#F2EAE0" clip-path="url(#scftr)"/><path d="M5,106 L95,106 L95,118 Q50,130 5,118Z" fill="#6E1828" clip-path="url(#scftr)"/></svg>
+        <div><div style="font-family:var(--fd);font-size:1rem;letter-spacing:.2em;color:var(--or);text-transform:uppercase">Andivino</div><div style="font-size:.5rem;letter-spacing:.28em;color:var(--bdx);text-transform:uppercase">Vin des Andes</div></div>
+      </div>
+      <p>Importateur de vins argentins d'exception. Bodega Poesía — Luján de Cuyo, Mendoza.</p>
+    </div>
+    <div class="ft-col"><h4>Navigation</h4><a href="#philosophie">Notre histoire</a><a href="#bodega">La Bodega</a><a href="#vins">Les vins</a><a href="#degustations">Dégustations</a><a href="chroniques.html">Chroniques</a></div>
+    <div class="ft-col"><h4>Commander</h4><a href="commande.html">Particuliers (B2C)</a><a href="/cdn-cgi/l/email-protection#fa9995948e9b998eba9b949e938c939495d49c88">Professionnels (B2B)</a><a href="#">Livraison &amp; CGV</a></div>
+    <div class="ft-col"><h4>Contact</h4><a href="/cdn-cgi/l/email-protection#24474b4a5045475064454a404d524d4a4b0a4256"><span class="__cf_email__" data-cfemail="9dfef2f3e9fcfee9ddfcf3f9f4ebf4f3f2b3fbef">[email&#160;protected]</span></a><p style="margin-top:.9rem;font-size:.68rem;font-style:italic;line-height:1.6">L'abus d'alcool est dangereux pour la santé. À consommer avec modération.</p></div>
+  </div>
+  <div class="ft-btm">
+    <p>© 2025 Andivino — Tous droits réservés</p>
+    <div class="ft-links"><a href="#">Mentions légales</a><a href="#">CGV</a><a href="admin.html" style="opacity:.4">Admin</a></div>
+  </div>
+</footer>
+
+<!-- ────────────────── WINE MODAL ────────────────── -->
+<div class="moverlay" id="wineModal">
+  <div class="mbox">
+    <button class="mcl" id="modalCl">✕</button>
+    <div class="mgrid">
+      <div id="mBot" style="display:flex;justify-content:center;align-items:flex-start;padding-top:.5rem"></div>
+      <div>
+        <div class="m-vin" id="mVin"></div>
+        <div class="m-nm" id="mNm"></div>
+        <div class="scores-row" id="mScores"></div>
+        <p class="m-desc" id="mDesc"></p>
+        <div class="m-specs" id="mSpecs"></div>
+        <div class="m-ft">
+          <div><span class="m-px-l">Prix TTC / bouteille</span><div class="m-px" id="mPx"></div></div>
+          <button class="btn-p" id="mAdd">+ Ajouter au panier</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="toast">✓ Ajouté au panier</div>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+const STORE='andivino_v1';
+const MN=['Jan','Fév','Mar','Avr','Mai','Jun','Jul','Aoû','Sep','Oct','Nov','Déc'];
+const SCORES={'clos-2017':[],'helene-2016':[],'poesia-2014':[{src:'Wine Advocate',pts:'94'},{src:'Vinous',pts:'91'},{src:'James Suckling',pts:'92'}]};
+const DEF={wines:[
+  {id:'clos-2017',nom:'Clos des Andes',millesime:2017,prix:19,reduction:0,bodega:'Bodega Poesía',appellation:'Luján de Cuyo, Mendoza',cepages:'100% Malbec — Vendanges manuelles',superficie:'2 ha plantés en 1935, franc de pied',sol:'Sablo-argileux',fermentation:'Inox et fûts de chêne',elevage:'10 à 12 mois',garde:'15 ans',dispo:true,description:"Le Clos des Andes dévoile un bouquet ample et expressif, marqué par des arômes de cerise noire mûre et de cassis, relevés d'une subtile note de chocolat noir. La bouche, mi-corsée, séduit par des tanins souples et harmonieux. Les saveurs de prune noire et de mûre s'étirent vers une finale douce et veloutée, gagnant en finesse à l'aération."},
+  {id:'helene-2016',nom:'Poésía — Cuvée Hélène',millesime:2016,prix:35,reduction:0,bodega:'Bodega Poesía',appellation:'Luján de Cuyo, Mendoza',cepages:'60% Malbec — 40% Cabernet Sauvignon',superficie:'1 ha planté en 1935, franc de pied',sol:'Sablo-argileux',fermentation:'Inox et fûts de chêne',elevage:'16 à 18 mois',garde:'25 ans',dispo:true,description:"D'une robe rouge sombre et brillante, le vin offre un nez subtil et complexe de framboise noire, moka et espresso, relevé d'une délicate note florale. La finale, longue et persistante, repose sur des tanins nobles et harmonieux — un vin d'une grande élégance et profondeur."},
+  {id:'poesia-2014',nom:'Poésía',millesime:2014,prix:38,reduction:0,bodega:'Bodega Poesía',appellation:'Luján de Cuyo, Mendoza',cepages:'60% Malbec — 40% Cabernet Sauvignon',superficie:'13 ha plantés en 1935, franc de pied',sol:'Sablo-argileux',fermentation:'Inox et fûts de chêne',elevage:'18 à 24 mois',garde:'25 ans',dispo:true,description:"Poésía s'exprime avec distinction et profondeur à travers une robe rouge rubis intense. Le nez mêle fruits rouges et noirs mûrs à de subtiles notes de pain grillé, café, moka et cèdre. La bouche offre une texture soyeuse et une fraîcheur élégante, avant une finale longue, nette et raffinée."}
+],degustations:[
+  {id:'d1',titre:'Dégustation Poesía — Paris',date:'2026-06-20',heure:'19h00',lieu:'Paris 8e',adresse:'Adresse sur inscription',description:'Dégustation verticale des trois cuvées Bodega Poesía avec Gaspard et Hadrien.',passee:false,url:'mailto:contact@andivino.fr'},
+  {id:'d2',titre:'Salon des Vins d\'Argentine — Lyon',date:'2026-07-12',heure:'14h – 19h',lieu:'Lyon 7e',adresse:'Halle Girard',description:'Andivino participe au salon des vins d\'importation. Entrée libre.',passee:false,url:null},
+  {id:'d3',titre:'Soirée privée — Bordeaux',date:'2025-11-08',heure:'18h30',lieu:'Bordeaux',adresse:'Privé',description:'Première dégustation Andivino.',passee:true,url:null}
+],chroniques:[
+  {id:'c1',titre:'Mendoza vue de l\'intérieur : comprendre le terroir andin',categorie:'Terroir',date:'2025-01-10',resume:'À 900 mètres d\'altitude, entre sol sablo-argileux et sous-sol de graviers, la Bodega Poesía produit des vins d\'une minéralité rare.',contenu:'<p>Le terroir de Mendoza est singulier. À l\'ouest, la Cordillère des Andes agit comme un mur climatique naturel. L\'air y est rare, le ciel intense.</p>'},
+  {id:'c2',titre:'Malbec &amp; Cabernet : le grand assemblage argentin',categorie:'Éducation',date:'2025-02-14',resume:'Pourquoi associer le Malbec local au Cabernet bordelais ? La Bodega Poesía révèle sa philosophie d\'assemblage.',contenu:'<p>L\'assemblage Malbec-Cabernet Sauvignon est au cœur de l\'identité de Bodega Poesía.</p>'},
+  {id:'c3',titre:'Trois Français aux vendanges : le récit de Gaspard',categorie:'Reportage',date:'2025-03-01',resume:'Gaspard, Esteban et Hadrien racontent leurs premières vendanges à Luján de Cuyo. Une expérience fondatrice.',contenu:'<p>C\'était en été austral, sous un soleil de mars brûlant.</p>'}
+],cart:[]};
+
+function getData(){try{const r=localStorage.getItem(STORE);if(!r)return JSON.parse(JSON.stringify(DEF));const d=JSON.parse(r);return{wines:d.wines||DEF.wines,degustations:d.degustations||DEF.degustations,chroniques:d.chroniques||DEF.chroniques,cart:d.cart||[]};}catch(e){return JSON.parse(JSON.stringify(DEF));}}
+function saveData(d){try{localStorage.setItem(STORE,JSON.stringify(d));}catch(e){}}
+if(!localStorage.getItem(STORE))saveData(JSON.parse(JSON.stringify(DEF)));
+function calcPrix(w){if(!w.reduction)return w.prix;return parseFloat((w.prix*(1-w.reduction/100)).toFixed(2));}
+function fmtDate(s){return new Date(s).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});}
+function getCart(){return getData().cart||[];}
+function saveCart(c){const d=getData();d.cart=c;saveData(d);}
+function cartCount(){return getCart().reduce((s,i)=>s+i.qty,0);}
+function addToCart(id,qty=1){const c=getCart();const i=c.findIndex(x=>x.id===id);if(i>-1)c[i].qty+=qty;else c.push({id,qty});saveCart(c);updateBadge();showToast();}
+function updateBadge(){const b=document.getElementById('cartBadge');if(!b)return;const n=cartCount();b.textContent=n;b.classList.toggle('on',n>0);}
+function showToast(msg='✓ Ajouté au panier'){const t=document.getElementById('toast');if(!t)return;t.textContent=msg;t.style.opacity='1';setTimeout(()=>t.style.opacity='0',2400);}
+
+function bottleSVG(id,h){
+  if(!h)h=175;
+  // ── Images réelles ──
+  var imgs={'clos-2017':'Bout-CDA.png','helene-2016':'Cuvee-h.png','poesia-2014':'Bout-Poesia.png'};
+  if(imgs[id]){
+    return '<img src="'+imgs[id]+'" alt="'+id+'" height="'+h+'" style="width:auto;object-fit:contain;display:block">';
+  }
+  var caps={clos2017:'#2A2016',helene2016:'#6E1828',poesia2014:'#C4A44A'};
+  var labs={clos2017:'#B89A55',helene2016:'#D4BC7A',poesia2014:'#C4A44A'};
+  var ki=id.replace(/-/g,'');
+  var cap=caps[ki]||'#2A2016';var lab=labs[ki]||'#C4A44A';
+  var sw=Math.round(h*0.29);
+  return '<svg viewBox="0 0 56 200" width="'+sw+'" height="'+h+'" xmlns="http://www.w3.org/2000/svg">'
+    +'<path d="M19 68 Q15 82 14 102 L14 172 Q14 184 23 184 L33 184 Q42 184 42 172 L42 102 Q41 82 37 68 Z" fill="#14100C"/>'
+    +'<path d="M22 54 Q20 62 19 68 L37 68 Q36 62 34 54 Z" fill="#1E1610"/>'
+    +'<rect x="24" y="19" width="8" height="35" rx="1" fill="#14100C"/>'
+    +'<rect x="23" y="11" width="10" height="14" rx="1.5" fill="'+cap+'"/>'
+    +'<rect x="15.5" y="100" width="25" height="56" rx="1" fill="'+lab+'" opacity=".93"/>'
+    +'<rect x="17" y="101.5" width="22" height="53" rx=".5" fill="none" stroke="rgba(255,255,255,.3)" stroke-width=".6"/>'
+    +'<text x="28" y="119" text-anchor="middle" fill="rgba(255,255,255,.7)" font-size="4.5" font-family="Georgia,serif" font-style="italic">Poesía</text>'
+    +'<line x1="20" y1="124" x2="36" y2="124" stroke="rgba(255,255,255,.35)" stroke-width=".7"/>'
+    +'<ellipse cx="28" cy="183" rx="14" ry="3" fill="rgba(0,0,0,.28)"/>'
+    +'</svg>';
+}
+
+function observeFade(){
+  const obs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('show');obs.unobserve(e.target);}});},{threshold:.1});
+  document.querySelectorAll('.fi:not(.show)').forEach(el=>obs.observe(el));
+}
+
+/* ── WINES ── */
+function renderWines(){
+  const {wines}=getData();const g=document.getElementById('vinsGrid');if(!g)return;
+  let h='';
+  wines.forEach((w,i)=>{
+    const p=calcPrix(w);const hr=w.reduction>0;
+    h+=`<div class="wcard fi${i?' d'+i:''}" onclick="openModal('${w.id}')">
+      <div class="wc-vin">${w.millesime}</div>
+      <div class="wc-nm">${w.nom}</div>
+      <div class="wc-bod">${w.bodega}</div>
+      <div class="wc-bot">${bottleSVG(w.id)}</div>
+      <p class="wc-desc">${w.description}</p>
+      <div class="wc-ft">
+        <div class="wc-px">
+          ${hr?`<span class="wc-px-old">${w.prix} €</span>`:''}${p} €
+          <span class="wc-px-lbl">TTC / bouteille</span>
+        </div>
+        <button class="btn-add" onclick="event.stopPropagation();addToCart('${w.id}')">+ Ajouter</button>
+      </div>
+    </div>`;
+  });
+  h+=`<div class="wsoon fi d3">
+    <span class="soon-b">Prochainement</span>
+    <h3>Gualtallary Wines</h3>
+    <div class="sr">Gualtallary, Valle de Uco</div>
+    <svg viewBox="0 0 80 50" width="55" height="35" fill="none" style="margin:1.2rem 0;opacity:.2">
+      <path d="M40 5 L10 43 L70 43 Z" stroke="var(--charbon)" stroke-width="1.5"/>
+    </svg>
+    <p>Notre prochaine sélection, depuis les hauteurs de Gualtallary. Altitude, expression minérale unique.</p>
+  </div>`;
+  g.innerHTML=h;observeFade();
+}
+
+/* ── MODAL ── */
+let curW=null;
+function openModal(id){
+  const w=getData().wines.find(x=>x.id===id);if(!w)return;curW=w;
+  document.getElementById('mVin').textContent=`${w.millesime} · ${w.appellation}`;
+  document.getElementById('mNm').textContent=w.nom;
+  document.getElementById('mDesc').textContent=w.description;
+  const p=calcPrix(w);const hr=w.reduction>0;
+  document.getElementById('mPx').innerHTML=`${hr?`<span class="m-px-old">${w.prix} €</span>`:''}${p} €`;
+  document.getElementById('mBot').innerHTML='<div style="display:flex;justify-content:center">'+bottleSVG(w.id,220)+'</div>';
+  const specs=[{l:'Cépages',v:w.cepages},{l:'Superficie',v:w.superficie},{l:'Sol',v:w.sol},{l:'Fermentation',v:w.fermentation},{l:'Élevage',v:w.elevage},{l:'Garde',v:w.garde}];
+  document.getElementById('mSpecs').innerHTML=specs.map(s=>`<div class="msp"><div class="msl">${s.l}</div><div class="msv">${s.v}</div></div>`).join('');
+  const sc=SCORES[id]||[];
+  document.getElementById('mScores').innerHTML=sc.map(s=>`<div class="score-it"><div class="score-pts">${s.pts}<sup>pts</sup></div><div class="score-src">${s.src}</div></div>`).join('');
+  document.getElementById('wineModal').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeModal(){document.getElementById('wineModal').classList.remove('open');document.body.style.overflow='';}
+document.getElementById('modalCl').onclick=closeModal;
+document.getElementById('wineModal').onclick=e=>{if(e.target===e.currentTarget)closeModal();};
+document.getElementById('mAdd').onclick=()=>{if(curW)addToCart(curW.id);};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+
+/* ── DÉGUSTATIONS ── */
+function renderDeg(tab='upcoming'){
+  const {degustations}=getData();const now=new Date();
+  const list=document.getElementById('degList');if(!list)return;
+  const items=degustations.filter(d=>{
+    const dt=new Date(d.date);
+    return tab==='upcoming'?(dt>=now&&!d.passee):(dt<now||d.passee);
+  }).sort((a,b)=>new Date(a.date)-new Date(b.date));
+  if(!items.length){list.innerHTML=`<div class="deg-empty">Aucun événement ${tab==='upcoming'?'à venir':'passé'}.</div>`;return;}
+  list.innerHTML=items.map(d=>{
+    const dt=new Date(d.date);
+    return `<div class="ditem">
+      <div class="ddate"><div class="dday">${dt.getDate()}</div><div class="dmon">${MN[dt.getMonth()]} ${dt.getFullYear()}</div></div>
+      <div class="dinfo"><h3>${d.titre}</h3><div class="dmeta"><span>⏱ ${d.heure}</span><span>📍 ${d.lieu}</span></div></div>
+      ${tab==='upcoming'?(d.url?`<a href="${d.url}" class="btn-or">S'inscrire</a>`:`<span class="btn-or" style="opacity:.4;cursor:default">Sur invitation</span>`):''}
+    </div>`;
+  }).join('');
+}
+document.querySelectorAll('.dtab').forEach(b=>{
+  b.onclick=function(){
+    document.querySelectorAll('.dtab').forEach(x=>x.classList.remove('active'));
+    this.classList.add('active');renderDeg(this.dataset.tab);
+  };
+});
+
+/* ── CHRONIQUES ── */
+function renderChron(){
+  const {chroniques}=getData();const g=document.getElementById('chronGrid');if(!g)return;
+  const syms=['◈','△','∾'];
+  g.innerHTML=chroniques.slice(0,3).map((c,i)=>`
+    <a href="chroniques.html#${c.id}" class="ccard fi${i?' d'+i:''}">
+      <div class="cimg"><div class="cimg-ph">${syms[i]||'◈'}</div></div>
+      <div class="ccat">${c.categorie}</div>
+      <div class="ctit">${c.titre}</div>
+      <p class="cres">${c.resume}</p>
+      <div class="cdat">${fmtDate(c.date)}</div>
+    </a>`).join('');
+  observeFade();
+}
+function fmtDate(s){return new Date(s).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});}
+
+/* ── NAV + CART ── */
+const navEl=document.getElementById('nav');
+window.addEventListener('scroll',()=>{navEl.classList.toggle('scrolled',window.scrollY>50);});
+updateBadge();
+
+/* ── INIT ── */
+renderWines();
+renderDeg('upcoming');
+renderChron();
+observeFade();
+
+/* ── MORE LISTENERS ── */
+document.getElementById('cartBtn').addEventListener('click',function(e){
+  e.preventDefault();
+  window.location.href='commande.html';
+});
+</script>
+</body>
+</html>
+win

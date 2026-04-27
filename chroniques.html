@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Chroniques — Andivino</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--cream:#F2EAE0;--cream-d:#E6DDD0;--cream-l:#FAF6F1;--noir:#14100C;--charbon:#3C3835;--bdx:#6E1828;--bdx-d:#521220;--or:#C4A44A;--gris:#8A8278;--gris-l:#C0BBB5;--fd:'Cormorant Garamond',Georgia,serif;--fb:'DM Sans',system-ui,sans-serif;--e:.3s ease}
+html{scroll-behavior:smooth}
+body{font-family:var(--fb);background:var(--cream-l);color:var(--noir);line-height:1.7}
+nav{position:fixed;top:0;left:0;right:0;z-index:500;display:flex;align-items:center;justify-content:space-between;padding:1rem 4rem;background:rgba(250,246,241,.97);backdrop-filter:blur(12px);box-shadow:0 1px 0 rgba(196,164,74,.2)}
+.nl{display:flex;align-items:center;gap:.9rem;text-decoration:none}
+.nl-name{font-family:var(--fd);font-size:1.1rem;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--or);display:block}
+.nl-sub{font-size:.52rem;letter-spacing:.3em;text-transform:uppercase;color:var(--bdx);display:block;margin-top:.1rem}
+.nlinks{display:flex;align-items:center;gap:2.5rem;list-style:none}
+.nlinks a{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--charbon);text-decoration:none;transition:color var(--e)}
+.nlinks a:hover{color:var(--bdx)}
+.back-link{font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gris);text-decoration:none;display:flex;align-items:center;gap:.4rem;transition:color var(--e)}
+.back-link:hover{color:var(--charbon)}
+.page-header{background:var(--cream);padding:9rem 4rem 4rem;text-align:center;border-bottom:1px solid var(--cream-d)}
+.page-header h1{font-family:var(--fd);font-size:clamp(2.5rem,5vw,4.5rem);font-weight:300;color:var(--charbon);margin-bottom:.8rem}
+.page-header h1 em{font-style:italic;color:var(--bdx)}
+.page-header p{font-size:.9rem;color:var(--gris);max-width:480px;margin:0 auto}
+.cats-bar{background:var(--cream-l);padding:1.5rem 4rem;display:flex;gap:.6rem;flex-wrap:wrap;border-bottom:1px solid var(--cream-d);position:sticky;top:62px;z-index:100}
+.cat-btn{font-size:.58rem;letter-spacing:.16em;text-transform:uppercase;padding:.45rem 1rem;cursor:pointer;background:none;border:1px solid var(--cream-d);color:var(--gris);transition:all var(--e)}
+.cat-btn.active,.cat-btn:hover{background:var(--bdx);border-color:var(--bdx);color:#fff}
+.chron-body{max-width:1160px;margin:0 auto;padding:4.5rem 4rem}
+.chron-featured{display:grid;grid-template-columns:1.4fr 1fr;gap:3rem;margin-bottom:4rem}
+.ccard{text-decoration:none;color:inherit;display:block;cursor:pointer}
+.ccard-feat{border-bottom:1px solid var(--cream-d);padding-bottom:2.5rem;margin-bottom:2.5rem}
+.cimg{aspect-ratio:16/9;background:var(--cream-d);overflow:hidden;margin-bottom:1.2rem;display:flex;align-items:center;justify-content:center;position:relative}
+.cimg-ph{font-family:var(--fd);font-style:italic;color:var(--gris-l);transition:transform .5s ease}
+.ccard:hover .cimg-ph{transform:scale(1.05)}
+.ccat{font-size:.55rem;letter-spacing:.2em;text-transform:uppercase;color:var(--bdx);margin-bottom:.4rem}
+.ctit{font-family:var(--fd);font-size:1.1rem;line-height:1.3;color:var(--charbon);margin-bottom:.5rem}
+.cfeat .ctit{font-size:1.6rem}
+.cres{font-size:.8rem;line-height:1.75;color:var(--gris)}
+.cdat{font-size:.58rem;color:var(--gris-l);margin-top:.8rem}
+.clire{font-size:.58rem;letter-spacing:.16em;text-transform:uppercase;color:var(--bdx);display:inline-flex;align-items:center;gap:.3rem;margin-top:.8rem;transition:gap var(--e)}
+.ccard:hover .clire{gap:.6rem}
+.chron-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2.5rem}
+.sidebar{display:flex;flex-direction:column;gap:0}
+.sidebar .ccard{padding:1.2rem 0;border-bottom:1px solid var(--cream-d)}
+.sidebar .ccard:last-child{border-bottom:none}
+.sidebar .cimg{margin-bottom:.8rem}
+
+/* ARTICLE MODAL */
+.art-ov{display:none;position:fixed;inset:0;z-index:800;background:rgba(20,16,12,.75);backdrop-filter:blur(6px);align-items:flex-start;justify-content:center;padding:5.5rem 1.5rem 1.5rem;overflow-y:auto}
+.art-ov.open{display:flex}
+.art-box{background:var(--cream-l);max-width:760px;width:100%;padding:3.5rem;position:relative;margin:auto}
+.art-cl{position:absolute;top:1.2rem;right:1.2rem;background:none;border:none;cursor:pointer;font-size:1.3rem;color:var(--gris);transition:color var(--e)}
+.art-cl:hover{color:var(--noir)}
+.art-cat{font-size:.6rem;letter-spacing:.22em;text-transform:uppercase;color:var(--bdx);margin-bottom:.6rem}
+.art-title{font-family:var(--fd);font-size:clamp(1.8rem,4vw,2.8rem);font-weight:300;font-style:italic;color:var(--charbon);line-height:1.2;margin-bottom:.8rem}
+.art-meta{font-size:.65rem;color:var(--gris);margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid var(--cream-d)}
+.art-body{font-size:.92rem;line-height:1.95;color:var(--gris)}
+.art-body p{margin-bottom:1.2rem}
+.art-body strong{color:var(--charbon);font-weight:500}
+.art-body em{font-style:italic;color:var(--bdx)}
+.art-body h3{font-family:var(--fd);font-size:1.4rem;font-style:italic;color:var(--charbon);margin:2rem 0 .8rem}
+.empty-chron{text-align:center;padding:5rem;font-family:var(--fd);font-style:italic;color:var(--gris-l);font-size:1.3rem;grid-column:1/-1}
+@media(max-width:960px){
+  nav{padding:1rem 1.5rem}.nlinks{display:none}
+  .page-header,.chron-body,.cats-bar{padding-left:1.5rem;padding-right:1.5rem}
+  .chron-featured{grid-template-columns:1fr}
+  .chron-grid{grid-template-columns:1fr 1fr}
+  .art-box{padding:2rem}
+}
+@media(max-width:600px){.chron-grid{grid-template-columns:1fr}}
+
+
+
+/* ── NAV LOGO IMAGES ── */
+.nav-logo-img{height:42px;width:auto;display:block;flex-shrink:0}
+.nav-text-img{height:26px;width:auto;display:block}
+
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nl">
+    <img src="logo-sans-fond.png" alt="Andivino" class="nav-logo-img"><img src="ecriture-sans-fond.png" alt="Andivino — Vin des Andes" class="nav-text-img">
+  </a>
+  <ul class="nlinks">
+    <li><a href="index.html#vins">Les vins</a></li>
+    <li><a href="commande.html">Commander</a></li>
+    <li><a href="index.html#degustations">Dégustations</a></li>
+  </ul>
+  <a href="index.html" class="back-link">← Accueil</a>
+</nav>
+
+<div class="page-header">
+  <h1>Les <em>chroniques</em></h1>
+  <p>Terroir, éducation, reportages — tout ce qu'il faut savoir sur le vin argentin et l'univers Andivino.</p>
+</div>
+
+<div class="cats-bar" id="catsBar">
+  <button class="cat-btn active" data-cat="all">Tout</button>
+  <button class="cat-btn" data-cat="Terroir">Terroir</button>
+  <button class="cat-btn" data-cat="Éducation">Éducation</button>
+  <button class="cat-btn" data-cat="Reportage">Reportage</button>
+</div>
+
+<div class="chron-body">
+  <div class="chron-grid" id="chronGrid"></div>
+</div>
+
+<!-- ARTICLE MODAL -->
+<div class="art-ov" id="artModal">
+  <div class="art-box">
+    <button class="art-cl" id="artCl">✕</button>
+    <div class="art-cat" id="aCat"></div>
+    <div class="art-title" id="aTitle"></div>
+    <div class="art-meta" id="aMeta"></div>
+    <div class="art-body" id="aBody"></div>
+  </div>
+</div>
+
+<script>
+const STORE='andivino_v1';
+const DEF_CHRON=[
+  {id:'c1',titre:'Mendoza vue de l\'intérieur : comprendre le terroir andin',categorie:'Terroir',date:'2025-01-10',resume:'À 900 mètres d\'altitude, entre sol sablo-argileux et sous-sol de graviers, la Bodega Poesía produit des vins d\'une minéralité rare. Voyage géologique au cœur de la Primera Zona.',contenu:'<p>Le terroir de Mendoza est singulier. À l\'ouest, la Cordillère des Andes agit comme un mur climatique naturel. L\'air y est rare, le ciel intense, et les contrastes thermiques entre jour et nuit atteignent parfois 20°C d\'écart. C\'est dans ce contexte extrême que la Bodega Poesía cultive ses vignes depuis 1935.</p><p>Le sol sablo-argileux de Luján de Cuyo est l\'un des plus singuliers de Mendoza. Les particules argileuses retiennent l\'humidité comme une éponge, tandis que le sous-sol de graviers grossiers assure un drainage naturel optimal. Résultat : les racines plongent profondément, puisant minéralité et complexité dans les profondeurs.</p><p><strong>La Primera Zona</strong> est la première appellation d\'origine officiellement reconnue en Amérique du Sud. Elle regroupe les domaines autour de Luján de Cuyo, à des altitudes comprises entre 800 et 1 050 mètres. L\'Aconcagua, point culminant des Andes, veille sur ces vignes depuis des décennies.</p><p>Les vignes de la Bodega Poesía, plantées en 1935 en <em>franc de pied</em>, n\'ont jamais été greffées sur porte-greffe américain — un privilège rare que peu de vignobles au monde peuvent encore revendiquer. Leur système racinaire, profond et mature, produit naturellement des rendements faibles et des raisins d\'une concentration exceptionnelle.</p>'},
+  {id:'c2',titre:'Malbec & Cabernet : le grand assemblage argentin',categorie:'Éducation',date:'2025-02-14',resume:'Pourquoi associer le Malbec local au Cabernet bordelais ? La Bodega Poesía révèle sa philosophie d\'assemblage, héritée directement des Grands Crus de Bordeaux.',contenu:'<p>L\'assemblage Malbec-Cabernet Sauvignon est au cœur de l\'identité de Bodega Poesía. Le <strong>Malbec</strong> apporte la profondeur de couleur, la rondeur du fruit, les tanins soyeux caractéristiques de Mendoza. Le <strong>Cabernet Sauvignon</strong>, lui, structure la finale et lui confère une longueur inégalée.</p><p>Cette philosophie est directement héritée de l\'expérience bordelaise des fondateurs. Mais à Mendoza, à 900 mètres d\'altitude, ces cépages européens trouvent une expression radicalement différente — plus lumineuse, plus concentrée, avec une fraîcheur inattendue à cette latitude.</p><h3>Le rôle du Malbec</h3><p>Cépage emblématique de l\'Argentine, le Malbec a trouvé à Mendoza un terroir d\'adoption qui l\'exprime mieux que nulle part ailleurs, y compris dans son Cahors natal. Le sol sablo-argileux de Luján de Cuyo lui confère rondeur et profondeur, tandis que l\'altitude préserve sa fraîcheur aromatique.</p><h3>La contribution du Cabernet Sauvignon</h3><p>Dans l\'assemblage de la Bodega Poesía, le Cabernet Sauvignon représente 40% de la cuvée Poésía. Il apporte structure, tannins fins et longueur en bouche. Son élevage en fûts de chêne (18 à 24 mois) lui permet de s\'intégrer harmonieusement au Malbec, sans jamais le dominer.</p>'},
+  {id:'c3',titre:'Trois Français aux vendanges : le récit de Gaspard',categorie:'Reportage',date:'2025-03-01',resume:'Gaspard, Esteban et Hadrien racontent leurs premières vendanges à Luján de Cuyo. Une expérience fondatrice, sous le soleil de mars austral.',contenu:'<p>C\'était en été austral, sous un soleil de mars brûlant. Nous avions rejoint l\'équipe de la Bodega Poesía pour les vendanges manuelles — un travail précis, exigeant, et profondément humain.</p><p>Chaque grappe est sélectionnée à la main, parcelle par parcelle. Les vendangeurs, souvent les mêmes d\'une année sur l\'autre, connaissent les vignes mieux que personne. Il y a quelque chose de profondément juste dans cette façon de faire — lente, attentive, respectueuse du temps.</p><p>Ce séjour a changé notre rapport au vin. Il est devenu évident que ces bouteilles portaient quelque chose d\'irréductible : la mémoire d\'un terroir, le savoir-faire de mains précises, et l\'intensité d\'une lumière qu\'on ne trouve nulle part ailleurs. C\'est ce quelque chose que nous voulons transmettre avec Andivino.</p><p><em>Gaspard Cordeau, co-fondateur d\'Andivino</em></p>'}
+];
+
+function getData(){
+  try{const r=localStorage.getItem(STORE);if(!r)return{chroniques:DEF_CHRON};
+  const d=JSON.parse(r);return{chroniques:d.chroniques||DEF_CHRON};}
+  catch(e){return{chroniques:DEF_CHRON};}
+}
+function fmtDate(s){return new Date(s).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});}
+
+let currentCat='all';
+const syms=['◈','△','∾','◇','⋄','⊕'];
+
+function renderChron(){
+  const {chroniques}=getData();
+  const g=document.getElementById('chronGrid');if(!g)return;
+  const filtered=currentCat==='all'?chroniques:chroniques.filter(c=>c.categorie===currentCat);
+  if(!filtered.length){g.innerHTML='<div class="empty-chron">Aucune chronique dans cette catégorie.</div>';return;}
+  g.innerHTML=filtered.map((c,i)=>`
+    <div class="ccard" onclick="openArticle('${c.id}')">
+      <div class="cimg" style="font-size:${i===0?'5':'3.5'}rem">
+        <div class="cimg-ph">${syms[i%syms.length]}</div>
+      </div>
+      <div class="ccat">${c.categorie}</div>
+      <div class="ctit${i===0&&currentCat==='all'?' cfeat':''}">${c.titre}</div>
+      <p class="cres">${c.resume}</p>
+      <div class="cdat">${fmtDate(c.date)}</div>
+      <span class="clire">Lire l'article →</span>
+    </div>`).join('');
+  
+  // highlight if hash
+  const hash=location.hash.replace('#','');
+  if(hash){const el=filtered.find(c=>c.id===hash);if(el)setTimeout(()=>openArticle(hash),200);}
+}
+
+function openArticle(id){
+  const {chroniques}=getData();
+  const c=chroniques.find(x=>x.id===id);if(!c)return;
+  document.getElementById('aCat').textContent=c.categorie;
+  document.getElementById('aTitle').textContent=c.titre;
+  document.getElementById('aMeta').textContent=fmtDate(c.date)+' · Andivino';
+  document.getElementById('aBody').innerHTML=c.contenu;
+  document.getElementById('artModal').classList.add('open');
+  document.body.style.overflow='hidden';
+  history.replaceState(null,'','#'+id);
+}
+function closeArticle(){
+  document.getElementById('artModal').classList.remove('open');
+  document.body.style.overflow='';
+  history.replaceState(null,'',location.pathname);
+}
+document.getElementById('artCl').onclick=closeArticle;
+document.getElementById('artModal').onclick=e=>{if(e.target===e.currentTarget)closeArticle();};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeArticle();});
+
+document.querySelectorAll('.cat-btn').forEach(b=>{
+  b.onclick=function(){
+    document.querySelectorAll('.cat-btn').forEach(x=>x.classList.remove('active'));
+    this.classList.add('active');currentCat=this.dataset.cat;renderChron();
+  };
+});
+
+document.addEventListener('DOMContentLoaded',renderChron);
+</script>
+</body>
+</html>

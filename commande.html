@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Commander — Andivino</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --cream:#F2EAE0;--cream-d:#E6DDD0;--cream-l:#FAF6F1;
+  --noir:#14100C;--charbon:#3C3835;
+  --bdx:#6E1828;--bdx-d:#521220;
+  --or:#C4A44A;--or-l:#D9BC74;
+  --gris:#8A8278;--gris-l:#C0BBB5;
+  --green:#2D6A4F;
+  --fd:'Cormorant Garamond',Georgia,serif;
+  --fb:'DM Sans',system-ui,sans-serif;
+  --e:.3s ease;
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--fb);background:var(--cream-l);color:var(--noir);line-height:1.7}
+nav{position:fixed;top:0;left:0;right:0;z-index:500;display:flex;align-items:center;justify-content:space-between;padding:1rem 4rem;background:rgba(250,246,241,.97);backdrop-filter:blur(12px);box-shadow:0 1px 0 rgba(196,164,74,.2)}
+.nl{display:flex;align-items:center;gap:.9rem;text-decoration:none}
+.nl-name{font-family:var(--fd);font-size:1.1rem;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--or);display:block}
+.nl-sub{font-size:.52rem;letter-spacing:.3em;text-transform:uppercase;color:var(--bdx);display:block;margin-top:.1rem}
+.nlinks{display:flex;align-items:center;gap:2.5rem;list-style:none}
+.nlinks a{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--charbon);text-decoration:none;transition:color var(--e)}
+.nlinks a:hover{color:var(--bdx)}
+a.back-link{font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gris);text-decoration:none;display:flex;align-items:center;gap:.4rem;transition:color var(--e)}
+a.back-link:hover{color:var(--charbon)}
+
+/* PAGE HEADER */
+.page-header{background:var(--charbon);padding:9rem 4rem 4.5rem;text-align:center}
+.page-header h1{font-family:var(--fd);font-size:clamp(2.5rem,5vw,4.5rem);font-weight:300;color:var(--cream-l);margin-bottom:.8rem}
+.page-header h1 em{font-style:italic;color:var(--or)}
+.page-header p{font-size:.9rem;color:rgba(250,246,241,.55);max-width:500px;margin:0 auto}
+
+/* LAYOUT */
+.page-body{max-width:1200px;margin:0 auto;padding:4rem;display:grid;grid-template-columns:1fr 380px;gap:3.5rem;align-items:start}
+
+/* PRODUCTS */
+.section-title{font-family:var(--fd);font-size:1.6rem;font-weight:300;font-style:italic;color:var(--charbon);margin-bottom:2rem;padding-bottom:1rem;border-bottom:1px solid var(--cream-d)}
+.prod-list{display:flex;flex-direction:column;gap:2px;margin-bottom:3rem}
+.prod-item{background:var(--cream-l);border:1px solid var(--cream-d);padding:1.8rem 2rem;display:grid;grid-template-columns:auto 1fr auto;gap:1.8rem;align-items:center;transition:border-color var(--e),box-shadow var(--e)}
+.prod-item:hover{border-color:rgba(196,164,74,.3);box-shadow:0 4px 20px rgba(20,16,12,.06)}
+.prod-bottle{flex-shrink:0}
+.prod-info .pv{font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:var(--bdx);margin-bottom:.3rem}
+.prod-info .pn{font-family:var(--fd);font-size:1.2rem;font-style:italic;color:var(--charbon);margin-bottom:.2rem}
+.prod-info .pb{font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gris)}
+.prod-info .pd{font-size:.78rem;line-height:1.7;color:var(--gris);margin-top:.6rem;max-width:420px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.prod-right{display:flex;flex-direction:column;align-items:flex-end;gap:1rem}
+.prod-px{text-align:right}
+.prod-px-val{font-family:var(--fd);font-size:1.6rem;font-weight:400;color:var(--charbon);line-height:1}
+.prod-px-old{font-size:.9rem;text-decoration:line-through;color:var(--gris-l);display:block;margin-bottom:.1rem}
+.prod-px-lbl{font-size:.56rem;color:var(--gris);display:block;margin-top:.15rem}
+.qty-ctrl{display:flex;align-items:center;gap:0;border:1px solid var(--cream-d)}
+.qty-btn{background:none;border:none;width:34px;height:34px;cursor:pointer;font-size:1.1rem;color:var(--charbon);display:flex;align-items:center;justify-content:center;transition:background var(--e)}
+.qty-btn:hover{background:var(--cream-d)}
+.qty-val{width:36px;text-align:center;font-size:.88rem;font-weight:500;color:var(--charbon)}
+.badge-promo{background:var(--or);color:#fff;font-size:.5rem;letter-spacing:.14em;text-transform:uppercase;padding:.22rem .6rem;display:inline-block;margin-left:.5rem;vertical-align:middle}
+
+/* CART SUMMARY */
+.cart-box{background:var(--cream-l);border:1px solid var(--cream-d);position:sticky;top:5.5rem;padding:2rem}
+.cart-box h2{font-family:var(--fd);font-size:1.4rem;font-weight:300;font-style:italic;color:var(--charbon);margin-bottom:1.5rem;padding-bottom:1rem;border-bottom:1px solid var(--cream-d)}
+.cart-lines{display:flex;flex-direction:column;gap:.8rem;min-height:60px}
+.cart-line{display:flex;justify-content:space-between;align-items:center;font-size:.82rem;color:var(--gris)}
+.cart-line .cn{color:var(--charbon);font-weight:500}
+.cart-line .cpx{font-family:var(--fd);font-size:.95rem;color:var(--charbon)}
+.cart-empty-msg{font-family:var(--fd);font-style:italic;color:var(--gris-l);font-size:.95rem;text-align:center;padding:1.5rem 0}
+.cart-divider{border:none;border-top:1px solid var(--cream-d);margin:1.2rem 0}
+.cart-total-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:1.5rem}
+.cart-total-lbl{font-size:.65rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gris)}
+.cart-total-val{font-family:var(--fd);font-size:1.8rem;font-weight:400;color:var(--charbon)}
+.cart-sub{font-size:.72rem;color:var(--gris);margin-bottom:1.5rem;line-height:1.6}
+
+/* FORM */
+.form-section{margin-bottom:3rem}
+.form-section h2{font-family:var(--fd);font-size:1.6rem;font-weight:300;font-style:italic;color:var(--charbon);margin-bottom:1.5rem;padding-bottom:1rem;border-bottom:1px solid var(--cream-d)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+.form-row.full{grid-template-columns:1fr}
+.form-group{display:flex;flex-direction:column;gap:.4rem}
+.form-group label{font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gris)}
+.form-group input,.form-group select,.form-group textarea{font-family:var(--fb);font-size:.88rem;color:var(--charbon);background:var(--cream-l);border:1px solid var(--cream-d);padding:.75rem 1rem;outline:none;transition:border-color var(--e);width:100%}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--bdx)}
+.form-group textarea{resize:vertical;min-height:80px}
+.form-note{font-size:.72rem;color:var(--gris);line-height:1.6;margin-top:.5rem}
+
+/* LIVRAISON */
+.livraison-section{margin-bottom:3rem}
+.livraison-section h2{font-family:var(--fd);font-size:1.6rem;font-weight:300;font-style:italic;color:var(--charbon);margin-bottom:1.5rem;padding-bottom:1rem;border-bottom:1px solid var(--cream-d)}
+.liv-options{display:flex;flex-direction:column;gap:.6rem}
+.liv-opt{display:flex;align-items:flex-start;gap:1.2rem;padding:1.2rem 1.4rem;border:1.5px solid var(--cream-d);cursor:pointer;transition:border-color var(--e),background var(--e);position:relative}
+.liv-opt:hover{border-color:var(--gris-l);background:var(--cream)}
+.liv-opt.selected{border-color:var(--bdx);background:rgba(110,24,40,.04)}
+.liv-opt.disabled{opacity:.38;cursor:not-allowed;pointer-events:none}
+.liv-radio{width:18px;height:18px;border:2px solid var(--gris-l);border-radius:50%;flex-shrink:0;margin-top:.15rem;display:flex;align-items:center;justify-content:center;transition:border-color var(--e)}
+.liv-opt.selected .liv-radio{border-color:var(--bdx)}
+.liv-radio-dot{width:8px;height:8px;border-radius:50%;background:var(--bdx);display:none}
+.liv-opt.selected .liv-radio-dot{display:block}
+.liv-body{flex:1}
+.liv-title{font-size:.85rem;font-weight:500;color:var(--charbon);margin-bottom:.2rem}
+.liv-desc{font-size:.75rem;color:var(--gris);line-height:1.55}
+.liv-badge{position:absolute;top:.9rem;right:1rem;font-family:var(--fd);font-size:1rem;font-weight:400;color:var(--charbon)}
+.liv-badge.free{color:var(--green);font-size:.72rem;letter-spacing:.06em;font-family:var(--fb);font-weight:600}
+.liv-idf-note{font-size:.68rem;color:var(--gris);margin-top:.9rem;padding:.7rem 1rem;background:var(--cream-d);display:none}
+.liv-idf-note.visible{display:block}
+
+/* STRIPE */
+.stripe-block{background:var(--cream-l);border:1px solid var(--cream-d);padding:1.5rem 2rem;margin-bottom:2rem}
+.stripe-block .stripe-hd{font-size:.65rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gris);margin-bottom:1rem;display:flex;align-items:center;gap:.6rem}
+.stripe-block .stripe-hd::after{content:'Sécurisé';font-size:.55rem;background:#2D6A4F;color:#fff;padding:.18rem .55rem;border-radius:2px}
+#card-errors{color:#C0392B;font-size:.72rem;margin-top:.5rem;min-height:1.2em}
+
+.btn-checkout{width:100%;font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--cream-l);background:var(--bdx);border:none;padding:1.2rem;cursor:pointer;transition:background var(--e);display:flex;align-items:center;justify-content:center;gap:.8rem;margin-top:1.2rem}
+.btn-checkout:hover{background:var(--bdx-d)}
+.btn-checkout:disabled{opacity:.4;cursor:not-allowed}
+.checkout-secure{font-size:.6rem;color:var(--gris);text-align:center;margin-top:.8rem;display:flex;align-items:center;justify-content:center;gap:.4rem}
+.success-msg{display:none;background:#F0F7F4;border:1px solid #2D6A4F;padding:1.5rem 2rem;margin-top:1.5rem}
+.success-msg h3{font-family:var(--fd);font-size:1.4rem;color:#2D6A4F;margin-bottom:.5rem}
+.success-msg p{font-size:.82rem;color:var(--gris)}
+#toast{position:fixed;bottom:2rem;right:2rem;background:var(--bdx);color:var(--cream-l);padding:.75rem 1.5rem;font-size:.68rem;letter-spacing:.06em;z-index:2000;opacity:0;transition:opacity .3s;pointer-events:none}
+@media(max-width:960px){
+  nav{padding:1rem 1.5rem}.nlinks{display:none}
+  .page-body{grid-template-columns:1fr;padding:2rem 1.5rem}
+  .cart-box{position:static}
+  .form-row{grid-template-columns:1fr}
+  .prod-item{grid-template-columns:auto 1fr;grid-template-rows:auto auto}
+  .prod-right{flex-direction:row;align-items:center;grid-column:1/-1}
+}
+
+
+
+
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nl">
+    <img src="logo-sans-fond.png" alt="Andivino" style="height:50px;width:auto">
+    <img src="Ecriture-sans-fond.png" alt="Andivino Vin des Andes" style="height:32px;width:auto">
+  </a>
+  <ul class="nlinks">
+    <li><a href="index.html#vins">Les vins</a></li>
+    <li><a href="index.html#degustations">Dégustations</a></li>
+    <li><a href="chroniques.html">Chroniques</a></li>
+  </ul>
+  <a href="index.html" class="back-link">← Retour</a>
+</nav>
+
+<div class="page-header">
+  <h1>Commander <em>nos vins</em></h1>
+  <p>Sélectionnez vos bouteilles, remplissez vos coordonnées. Paiement sécurisé via Stripe — confirmation immédiate par email.</p>
+</div>
+
+<div class="page-body">
+  <!-- LEFT: products + form -->
+  <div>
+    <div class="form-section">
+      <h2>Sélection</h2>
+      <div class="prod-list" id="prodList"></div>
+    </div>
+
+    <div class="form-section" id="formSection">
+      <h2>Vos coordonnées</h2>
+      <div class="form-row">
+        <div class="form-group"><label>Prénom *</label><input type="text" id="f-prenom" placeholder="Gaspard"></div>
+        <div class="form-group"><label>Nom *</label><input type="text" id="f-nom" placeholder="Dupont"></div>
+      </div>
+      <div class="form-row full">
+        <div class="form-group"><label>Email *</label><input type="email" id="f-email" placeholder="vous@exemple.fr"></div>
+      </div>
+      <div class="form-row full">
+        <div class="form-group"><label>Téléphone</label><input type="tel" id="f-tel" placeholder="+33 6 00 00 00 00"></div>
+      </div>
+      <div class="form-row full">
+        <div class="form-group"><label>Adresse de livraison *</label><input type="text" id="f-adresse" placeholder="12 rue de la Paix"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Code postal *</label><input type="text" id="f-cp" placeholder="75001"></div>
+        <div class="form-group"><label>Ville *</label><input type="text" id="f-ville" placeholder="Paris"></div>
+      </div>
+      <div class="form-row full">
+        <div class="form-group"><label>Message (optionnel)</label><textarea id="f-message" placeholder="Occasion spéciale, questions sur les vins..."></textarea></div>
+      </div>
+      <p class="form-note">* Champs obligatoires. En validant, vous acceptez nos <a href="#" style="color:var(--bdx)">conditions générales de vente</a>. L'abus d'alcool est dangereux pour la santé — vous attestez avoir 18 ans ou plus.</p>
+    </div>
+
+    <!-- MODE DE LIVRAISON -->
+    <div class="livraison-section">
+      <h2>Mode de livraison</h2>
+      <div class="liv-options" id="livOptions">
+
+        <div class="liv-opt" data-mode="degustation" onclick="selectLiv(this)">
+          <div class="liv-radio"><div class="liv-radio-dot"></div></div>
+          <div class="liv-body">
+            <div class="liv-title">Retrait lors d'une dégustation</div>
+            <div class="liv-desc">Récupérez vos bouteilles à l'occasion d'une de nos prochaines dégustations. Nous vous confirmons la date par email.</div>
+          </div>
+          <div class="liv-badge free">Gratuit</div>
+        </div>
+
+        <div class="liv-opt disabled" id="livIDF" data-mode="main-propre" onclick="selectLiv(this)">
+          <div class="liv-radio"><div class="liv-radio-dot"></div></div>
+          <div class="liv-body">
+            <div class="liv-title">Remise en main propre — Paris & Petite couronne</div>
+            <div class="liv-desc">Livraison directe à votre domicile par un membre de l'équipe Andivino. Disponible à Paris (75) et en petite couronne (92, 93, 94).</div>
+          </div>
+          <div class="liv-badge">5,00 €</div>
+        </div>
+
+        <div class="liv-opt" data-mode="colissimo" onclick="selectLiv(this)">
+          <div class="liv-radio"><div class="liv-radio-dot"></div></div>
+          <div class="liv-body">
+            <div class="liv-title">Colissimo — Livraison à domicile</div>
+            <div class="liv-desc">Livraison La Poste en 48h, avec suivi. Emballage spécial bouteilles inclus.</div>
+          </div>
+          <div class="liv-badge" id="priceColissimo">—</div>
+        </div>
+
+        <div class="liv-opt" data-mode="mondial-relay" onclick="selectLiv(this)">
+          <div class="liv-radio"><div class="liv-radio-dot"></div></div>
+          <div class="liv-body">
+            <div class="liv-title">Mondial Relay — Point relais</div>
+            <div class="liv-desc">Livraison en 3–5 jours dans le point relais de votre choix. Solution économique.</div>
+          </div>
+          <div class="liv-badge" id="priceMondialRelay">—</div>
+        </div>
+
+      </div>
+      <div class="liv-idf-note" id="idfNote">Renseignez votre code postal pour vérifier l'éligibilité à la remise en main propre (Paris 75 et petite couronne : 92, 93, 94).</div>
+    </div>
+
+    <!-- STRIPE SECTION -->
+    <div class="form-section">
+      <h2>Paiement</h2>
+      <div class="stripe-block">
+        <div class="stripe-hd">Paiement sécurisé par Stripe</div>
+        <p style="font-size:.84rem;color:var(--charbon);line-height:1.65;margin-bottom:.7rem">
+          Vous serez redirigé vers la page de paiement sécurisée Stripe pour saisir vos coordonnées bancaires.
+        </p>
+        <p style="font-size:.72rem;color:var(--gris);line-height:1.55">
+          Cartes acceptées : Visa, Mastercard, American Express, CB. Apple Pay et Google Pay disponibles. Vos données bancaires ne transitent jamais par nos serveurs.
+        </p>
+        <div id="card-errors" role="alert" style="color:#C0392B;font-size:.74rem;margin-top:.8rem;min-height:1em"></div>
+      </div>
+
+      <button class="btn-checkout" id="btnCheckout" disabled>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Valider la commande
+      </button>
+      <div class="checkout-secure">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+        Paiement 100% sécurisé — données chiffrées SSL
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: cart summary -->
+  <div class="cart-box">
+    <h2>Récapitulatif</h2>
+    <div class="cart-lines" id="cartLines">
+      <div class="cart-empty-msg">Votre panier est vide</div>
+    </div>
+    <hr class="cart-divider">
+    <div class="cart-total-row" style="margin-bottom:.6rem">
+      <span class="cart-total-lbl">Sous-total</span>
+      <span class="cart-total-val" id="cartTotal" style="font-size:1.4rem">0 €</span>
+    </div>
+    <div class="cart-total-row" style="margin-bottom:1.2rem">
+      <span class="cart-total-lbl">Livraison</span>
+      <span style="font-family:var(--fd);font-size:1.1rem;color:var(--gris)" id="cartShipping">—</span>
+    </div>
+    <div style="border-top:1px solid var(--cream-d);padding-top:1rem;display:flex;justify-content:space-between;align-items:baseline;margin-bottom:1.5rem">
+      <span style="font-size:.65rem;letter-spacing:.14em;text-transform:uppercase;color:var(--charbon);font-weight:500">Total</span>
+      <span class="cart-total-val" id="cartGrandTotal">0 €</span>
+    </div>
+    <div class="cart-sub" id="cartSubNote">Sélectionnez un mode de livraison.<br>Minimum de commande : 1 bouteille.</div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const STORE='andivino_v1';
+const DEF={wines:[
+  {id:'clos-2017',nom:'Clos des Andes',millesime:2017,prix:19,reduction:0,bodega:'Bodega Poesía',appellation:'Luján de Cuyo, Mendoza',cepages:'100% Malbec — Vendanges manuelles',superficie:'2 ha plantés en 1935',sol:'Sablo-argileux',fermentation:'Inox et fûts de chêne',elevage:'10 à 12 mois',garde:'15 ans',dispo:true,description:"Le Clos des Andes dévoile un bouquet ample et expressif, marqué par des arômes de cerise noire mûre et de cassis, relevés d'une subtile note de chocolat noir."},
+  {id:'helene-2016',nom:'Poésía — Cuvée Hélène',millesime:2016,prix:35,reduction:0,bodega:'Bodega Poesía',appellation:'Luján de Cuyo, Mendoza',cepages:'60% Malbec — 40% Cabernet Sauvignon',superficie:'1 ha planté en 1935',sol:'Sablo-argileux',fermentation:'Inox et fûts de chêne',elevage:'16 à 18 mois',garde:'25 ans',dispo:true,description:"D'une robe rouge sombre et brillante, le vin offre un nez subtil et complexe de framboise noire, moka et espresso."},
+  {id:'poesia-2014',nom:'Poésía',millesime:2014,prix:38,reduction:0,bodega:'Bodega Poesía',appellation:'Luján de Cuyo, Mendoza',cepages:'60% Malbec — 40% Cabernet Sauvignon',superficie:'13 ha plantés en 1935',sol:'Sablo-argileux',fermentation:'Inox et fûts de chêne',elevage:'18 à 24 mois',garde:'25 ans',dispo:true,description:"Poésía s'exprime avec distinction et profondeur à travers une robe rouge rubis intense."}
+],degustations:[],chroniques:[],cart:[]};
+
+function getData(){try{const r=localStorage.getItem(STORE);if(!r)return JSON.parse(JSON.stringify(DEF));const d=JSON.parse(r);return{wines:d.wines||DEF.wines,degustations:d.degustations||[],chroniques:d.chroniques||[],cart:d.cart||[]};}catch(e){return JSON.parse(JSON.stringify(DEF));}}
+function saveData(d){try{localStorage.setItem(STORE,JSON.stringify(d));}catch(e){}}
+if(!localStorage.getItem(STORE))saveData(JSON.parse(JSON.stringify(DEF)));
+function calcPrix(w){if(!w.reduction)return w.prix;return parseFloat((w.prix*(1-w.reduction/100)).toFixed(2));}
+function getCart(){return getData().cart||[];}
+function saveCart(c){const d=getData();d.cart=c;saveData(d);}
+
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.opacity='1';setTimeout(()=>t.style.opacity='0',2400);}
+
+var BOTTLE_IMGS={'clos-2017':'Bout-CDA.png','helene-2016':'Cuvee-h.png','poesia-2014':'Bout-Poesia.png'};
+function bottleSVG(id,h){
+  if(!h)h=100;
+  // ── Images réelles ──
+  var imgs={'clos-2017':'Bout-CDA.png','helene-2016':'Cuvee-h.png','poesia-2014':'Bout-Poesia.png'};
+  if(imgs[id]){
+    return '<img src="'+imgs[id]+'" alt="'+id+'" height="'+h+'" style="width:auto;object-fit:contain;display:block">';
+  }
+  var caps={clos2017:'#2A2016',helene2016:'#6E1828',poesia2014:'#C4A44A'};
+  var labs={clos2017:'#B89A55',helene2016:'#D4BC7A',poesia2014:'#C4A44A'};
+  var ki=id.replace(/-/g,'');
+  var cap=caps[ki]||'#2A2016';var lab=labs[ki]||'#C4A44A';
+  var sw=Math.round(h*0.29);
+  return '<svg viewBox="0 0 56 200" width="'+sw+'" height="'+h+'" xmlns="http://www.w3.org/2000/svg">'
+    +'<path d="M19 68 Q15 82 14 102 L14 172 Q14 184 23 184 L33 184 Q42 184 42 172 L42 102 Q41 82 37 68 Z" fill="#14100C"/>'
+    +'<path d="M22 54 Q20 62 19 68 L37 68 Q36 62 34 54 Z" fill="#1E1610"/>'
+    +'<rect x="24" y="19" width="8" height="35" rx="1" fill="#14100C"/>'
+    +'<rect x="23" y="11" width="10" height="14" rx="1.5" fill="'+cap+'"/>'
+    +'<rect x="15.5" y="100" width="25" height="56" rx="1" fill="'+lab+'" opacity=".93"/>'
+    +'<ellipse cx="28" cy="183" rx="14" ry="3" fill="rgba(0,0,0,.28)"/>'
+    +'</svg>';
+}
+
+// quantities (per-product, separate from persistent cart)
+const QTY = {};
+
+function renderProducts(){
+  const {wines}=getData();
+  const cart=getCart();
+  // init QTY from cart
+  cart.forEach(ci=>{QTY[ci.id]=ci.qty;});
+  const list=document.getElementById('prodList');if(!list)return;
+  list.innerHTML=wines.map(w=>{
+    const p=calcPrix(w);const hr=w.reduction>0;const qty=QTY[w.id]||0;
+    return `<div class="prod-item" id="pi-${w.id}">
+      <div class="prod-bottle">${bottleSVG(w.id,100)}</div>
+      <div class="prod-info">
+        <div class="pv">${w.millesime}${hr?`<span class="badge-promo">-${w.reduction}%</span>`:''}</div>
+        <div class="pn">${w.nom}</div>
+        <div class="pb">${w.bodega}</div>
+        <div class="pd">${w.description}</div>
+      </div>
+      <div class="prod-right">
+        <div class="prod-px">
+          ${hr?`<span class="prod-px-old">${w.prix} €</span>`:''}
+          <div class="prod-px-val">${p} €</div>
+          <span class="prod-px-lbl">TTC / btl</span>
+        </div>
+        <div class="qty-ctrl">
+          <button class="qty-btn" onclick="changeQty('${w.id}',-1)">−</button>
+          <span class="qty-val" id="qv-${w.id}">${qty}</span>
+          <button class="qty-btn" onclick="changeQty('${w.id}',1)">+</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  updateCart();
+}
+
+function changeQty(id,delta){
+  QTY[id]=(QTY[id]||0)+delta;
+  if(QTY[id]<0)QTY[id]=0;
+  document.getElementById('qv-'+id).textContent=QTY[id];
+  // save to cart
+  const c=[];
+  const {wines}=getData();
+  wines.forEach(w=>{if(QTY[w.id]>0)c.push({id:w.id,qty:QTY[w.id]});});
+  saveCart(c);
+  updateCart();
+}
+
+function updateCart(){
+  const {wines}=getData();const c=getCart();
+  const lines=document.getElementById('cartLines');
+  const totalEl=document.getElementById('cartTotal');
+  if(!c.length){
+    lines.innerHTML='<div class="cart-empty-msg">Votre panier est vide</div>';
+    if(totalEl)totalEl.textContent='0 €';
+    document.getElementById('btnCheckout').disabled=true;
+    updateShippingPrices();
+    updateGrandTotal();
+    return;
+  }
+  let total=0;
+  lines.innerHTML=c.map(ci=>{
+    const w=wines.find(x=>x.id===ci.id);if(!w)return'';
+    const p=calcPrix(w);const sub=parseFloat((p*ci.qty).toFixed(2));total+=sub;
+    return `<div class="cart-line"><span>${ci.qty}× <span class="cn">${w.nom}</span></span><span class="cpx">${sub.toFixed(2)} €</span></div>`;
+  }).join('');
+  if(totalEl)totalEl.textContent=total.toFixed(2)+' €';
+  updateShippingPrices();
+  updateGrandTotal();
+  document.getElementById('btnCheckout').disabled=false;
+}
+
+// ── LIVRAISON ──
+var selectedLiv = null;
+
+// Tarifs livraison selon nb bouteilles total
+function shippingCost(mode, nbBottles) {
+  if (mode === 'degustation') return 0;
+  if (mode === 'main-propre') return 5;
+  var tiers = {
+    'colissimo':    [{max:3,price:9.90},{max:6,price:12.90},{max:99,price:16.90}],
+    'mondial-relay':[{max:3,price:7.90},{max:6,price:10.90},{max:99,price:14.90}]
+  };
+  var t = tiers[mode];
+  if (!t) return 0;
+  for (var i = 0; i < t.length; i++) {
+    if (nbBottles <= t[i].max) return t[i].price;
+  }
+  return t[t.length-1].price;
+}
+
+function nbBottlesInCart() {
+  return getCart().reduce(function(s,i){ return s + i.qty; }, 0);
+}
+
+function updateShippingPrices() {
+  var nb = nbBottlesInCart();
+  ['colissimo','mondial-relay'].forEach(function(mode) {
+    var cost = shippingCost(mode, nb);
+    var id = mode === 'colissimo' ? 'priceColissimo' : 'priceMondialRelay';
+    var el = document.getElementById(id);
+    if (el) el.textContent = cost.toFixed(2).replace('.',',') + ' €';
+  });
+}
+
+function selectLiv(el) {
+  if (el.classList.contains('disabled')) return;
+  document.querySelectorAll('.liv-opt').forEach(function(o){ o.classList.remove('selected'); });
+  el.classList.add('selected');
+  selectedLiv = el.getAttribute('data-mode');
+  updateGrandTotal();
+  checkForm();
+}
+
+function updateGrandTotal() {
+  var wines = getData().wines;
+  var c = getCart();
+  var sub = c.reduce(function(s, ci) {
+    var w = wines.find(function(x){ return x.id === ci.id; });
+    return s + (w ? calcPrix(w) * ci.qty : 0);
+  }, 0);
+  var nb = nbBottlesInCart();
+  var ship = selectedLiv ? shippingCost(selectedLiv, nb) : null;
+  var grandTotal = ship !== null ? sub + ship : sub;
+
+  var shipEl = document.getElementById('cartShipping');
+  var grandEl = document.getElementById('cartGrandTotal');
+  var noteEl  = document.getElementById('cartSubNote');
+
+  if (shipEl) shipEl.textContent = ship === null ? '—' : (ship === 0 ? 'Gratuit' : ship.toFixed(2).replace('.',',') + ' €');
+  if (grandEl) grandEl.textContent = (ship !== null ? grandTotal : sub).toFixed(2).replace('.',',') + ' €';
+  if (noteEl)  noteEl.textContent  = ship === null ? 'Sélectionnez un mode de livraison.' : '';
+}
+
+// IDF detection on postal code change
+document.addEventListener('DOMContentLoaded', function() {
+  var cpInput = document.getElementById('f-cp');
+  if (cpInput) {
+    cpInput.addEventListener('input', function() {
+      var cp = this.value.trim();
+      var idfDepts = ['75','92','93','94'];
+      var isIDF = idfDepts.some(function(d){ return cp.startsWith(d); });
+      var livIDF  = document.getElementById('livIDF');
+      var idfNote = document.getElementById('idfNote');
+      if (livIDF) livIDF.classList.toggle('disabled', !isIDF);
+      if (idfNote) idfNote.classList.toggle('visible', cp.length >= 2 && !isIDF);
+      // Si IDF désactivé et c'est le mode sélectionné, deselect
+      if (!isIDF && selectedLiv === 'main-propre') {
+        document.querySelectorAll('.liv-opt').forEach(function(o){ o.classList.remove('selected'); });
+        selectedLiv = null;
+        updateGrandTotal();
+        checkForm();
+      }
+    });
+  }
+  updateShippingPrices();
+});
+
+// ── FORM VALIDATION ──
+['f-prenom','f-nom','f-email','f-adresse','f-cp','f-ville'].forEach(id=>{
+  const el=document.getElementById(id);if(!el)return;
+  el.addEventListener('input',checkForm);
+});
+function checkForm(){
+  const ok=['f-prenom','f-nom','f-email','f-adresse','f-cp','f-ville'].every(id=>{
+    const el=document.getElementById(id);return el&&el.value.trim().length>0;
+  });
+  const hasItems=getCart().length>0;
+  const hasLiv=selectedLiv!==null;
+  document.getElementById('btnCheckout').disabled=!(ok&&hasItems&&hasLiv);
+}
+
+// ── STRIPE CHECKOUT — REDIRECTION ──
+// URL du backend Ruby/Sinatra qui crée la session de paiement Stripe.
+//   - En local (test)        : http://localhost:4242
+//   - En prod (Render/Railway) : https://andivino-stripe.onrender.com (à remplacer)
+var BACKEND_URL = 'http://localhost:4242';
+
+document.addEventListener('DOMContentLoaded', function() {
+  renderProducts();
+  checkForm();
+});
+
+document.getElementById('btnCheckout').onclick = async function() {
+  var prenom = document.getElementById('f-prenom').value.trim();
+  var nom    = document.getElementById('f-nom').value.trim();
+  var email  = document.getElementById('f-email').value.trim();
+  if (!prenom || !nom || !email) { showToast('⚠ Remplissez les champs obligatoires'); return; }
+  var cart = getCart();
+  if (!cart.length)  { showToast('⚠ Panier vide'); return; }
+  if (!selectedLiv)  { showToast('⚠ Choisissez un mode de livraison'); return; }
+
+  var btn = this;
+  btn.disabled = true;
+  btn.innerHTML = 'Redirection vers Stripe…';
+  document.getElementById('card-errors').textContent = '';
+
+  try {
+    var res = await fetch(BACKEND_URL + '/create-checkout-session', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        cart:     cart,
+        shipping: selectedLiv,
+        customer: {
+          prenom:  prenom,
+          nom:     nom,
+          email:   email,
+          tel:     document.getElementById('f-tel').value.trim(),
+          adresse: document.getElementById('f-adresse').value.trim(),
+          cp:      document.getElementById('f-cp').value.trim(),
+          ville:   document.getElementById('f-ville').value.trim(),
+          message: document.getElementById('f-message').value.trim()
+        }
+      })
+    });
+
+    var data = await res.json();
+    if (!res.ok || !data.url) {
+      throw new Error(data.error || 'Erreur lors de la création de la session de paiement');
+    }
+
+    // Le panier est conservé tant que le paiement n'est pas confirmé.
+    // Il sera vidé sur success.html (paiement abouti).
+    // Redirection vers la page de paiement Stripe (hostée par Stripe).
+    window.location.href = data.url;
+  } catch (err) {
+    document.getElementById('card-errors').textContent = err.message;
+    showToast('⚠ ' + err.message);
+    btn.disabled = false;
+    btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Valider la commande';
+  }
+};
+</script>
+</body>
+</html>

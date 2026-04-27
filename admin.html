@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Admin — Andivino</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,300;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#16120E; --bg2:#1F1812; --bg3:#2A2016;
+  --bdx:#6E1828; --bdx-l:#8C2232;
+  --or:#C4A44A; --cream:#F2EAE0; --cream-l:#FAF6F1;
+  --gris:#8A8278; --gris-l:#C0BBB5;
+  --green:#2D7A5A; --red:#C0392B;
+  --fd:"Cormorant Garamond",Georgia,serif;
+  --fb:"DM Sans",system-ui,sans-serif;
+  --e:.25s ease;
+}
+body { font-family:var(--fb); background:var(--bg); color:var(--cream); min-height:100vh; }
+
+/* GATE */
+#gate { position:fixed; inset:0; z-index:999; background:var(--bg); display:flex; align-items:center; justify-content:center; }
+.gate-box { background:var(--bg2); border:1px solid rgba(196,164,74,.2); padding:3rem; width:360px; text-align:center; }
+.gate-logo { font-family:var(--fd); font-size:1.4rem; letter-spacing:.2em; text-transform:uppercase; color:var(--or); }
+.gate-sub { font-size:.55rem; letter-spacing:.28em; text-transform:uppercase; color:var(--bdx); margin-bottom:2.5rem; display:block; margin-top:.3rem; }
+.gate-input { width:100%; background:var(--bg3); border:1px solid rgba(250,240,220,.15); color:var(--cream); padding:.8rem 1rem; font-family:var(--fb); font-size:.9rem; outline:none; margin-bottom:1rem; transition:border-color var(--e); }
+.gate-input:focus { border-color:rgba(196,164,74,.5); }
+.gate-lbl { display:block; font-size:.58rem; letter-spacing:.18em; text-transform:uppercase; color:var(--gris); margin-bottom:.4rem; text-align:left; }
+.btn-gate { width:100%; background:var(--bdx); border:none; color:var(--cream); font-family:var(--fb); font-size:.65rem; letter-spacing:.18em; text-transform:uppercase; padding:.85rem; cursor:pointer; transition:background var(--e); }
+.btn-gate:hover { background:var(--bdx-l); }
+.gate-err { font-size:.72rem; color:#E57373; margin-top:.8rem; display:none; }
+.gate-hint { font-size:.6rem; color:rgba(250,240,220,.22); margin-top:1.5rem; }
+.gate-hint code { color:var(--or); }
+
+/* APP LAYOUT */
+#app { display:none; }
+#app.on { display:grid; grid-template-columns:220px 1fr; min-height:100vh; }
+
+/* SIDEBAR */
+.sidebar { background:var(--bg2); border-right:1px solid rgba(250,240,220,.08); width:220px; height:100vh; position:fixed; top:0; left:0; display:flex; flex-direction:column; overflow-y:auto; }
+.sb-brand { padding:1.8rem 1.5rem; border-bottom:1px solid rgba(250,240,220,.08); }
+.sb-brand-name { font-family:var(--fd); font-size:1rem; letter-spacing:.2em; text-transform:uppercase; color:var(--or); }
+.sb-brand-sub { font-size:.5rem; letter-spacing:.28em; text-transform:uppercase; color:var(--bdx); display:block; margin-top:.1rem; }
+.sb-section { font-size:.5rem; letter-spacing:.24em; text-transform:uppercase; color:rgba(250,240,220,.28); padding:.6rem 1.5rem .3rem; margin-top:.5rem; }
+.sb-link { display:flex; align-items:center; gap:.65rem; padding:.7rem 1.5rem; font-size:.72rem; color:rgba(250,240,220,.5); cursor:pointer; border-left:2px solid transparent; transition:all var(--e); user-select:none; }
+.sb-link:hover { color:var(--cream); background:rgba(250,240,220,.05); }
+.sb-link.active { color:var(--or); border-left-color:var(--or); background:rgba(196,164,74,.07); }
+.sb-bottom { margin-top:auto; padding:1.5rem; border-top:1px solid rgba(250,240,220,.08); }
+.sb-ext { display:block; font-size:.62rem; color:rgba(250,240,220,.32); text-decoration:none; margin-bottom:.4rem; transition:color var(--e); }
+.sb-ext:hover { color:var(--cream); }
+.sb-logout { font-size:.6rem; letter-spacing:.12em; text-transform:uppercase; color:var(--red); cursor:pointer; background:none; border:none; font-family:var(--fb); margin-top:.6rem; opacity:.7; transition:opacity var(--e); }
+.sb-logout:hover { opacity:1; }
+
+/* MAIN */
+.main-area { margin-left:220px; padding:2.5rem 3rem; }
+.panel { display:none; }
+.panel.on { display:block; }
+.panel-hd { display:flex; justify-content:space-between; align-items:center; margin-bottom:2.5rem; gap:1rem; flex-wrap:wrap; }
+.panel-hd h1 { font-family:var(--fd); font-size:2rem; font-weight:300; font-style:italic; color:var(--cream); }
+
+/* STAT CARDS */
+.stats-row { display:grid; grid-template-columns:repeat(4,1fr); gap:1.2rem; margin-bottom:2.5rem; }
+.scard { background:var(--bg2); border:1px solid rgba(250,240,220,.08); border-top:2px solid var(--or); padding:1.5rem; }
+.scard.red { border-top-color:var(--bdx); }
+.scard.green { border-top-color:var(--green); }
+.scard.dim { border-top-color:rgba(250,240,220,.18); }
+.scard-val { font-family:var(--fd); font-size:2.2rem; font-weight:300; color:var(--cream); line-height:1; }
+.scard-lbl { font-size:.56rem; letter-spacing:.16em; text-transform:uppercase; color:var(--gris); margin-top:.4rem; }
+
+/* CONTENT CARDS */
+.card-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(310px,1fr)); gap:1.5rem; }
+.crd { background:var(--bg2); border:1px solid rgba(250,240,220,.08); padding:1.8rem; transition:border-color var(--e); }
+.crd:hover { border-color:rgba(196,164,74,.22); }
+.crd-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:.8rem; gap:1rem; }
+.crd-label { font-size:.56rem; letter-spacing:.16em; text-transform:uppercase; color:var(--bdx); margin-bottom:.2rem; }
+.crd-name { font-family:var(--fd); font-size:1.2rem; font-style:italic; color:var(--cream); }
+.crd-meta { font-size:.72rem; color:var(--gris); margin-top:.3rem; }
+.crd-price { font-family:var(--fd); font-size:1.6rem; color:var(--or); text-align:right; white-space:nowrap; }
+.crd-old { font-size:.88rem; text-decoration:line-through; color:var(--gris); display:block; }
+.crd-actions { display:flex; gap:.5rem; flex-wrap:wrap; margin-top:1.2rem; padding-top:1.2rem; border-top:1px solid rgba(250,240,220,.07); }
+.btn-sm { font-size:.58rem; letter-spacing:.12em; text-transform:uppercase; padding:.45rem .9rem; cursor:pointer; border:none; transition:all var(--e); font-family:var(--fb); }
+.btn-edit { background:rgba(250,240,220,.09); color:var(--cream); }
+.btn-edit:hover { background:rgba(250,240,220,.16); }
+.btn-promo { background:rgba(196,164,74,.12); color:var(--or); }
+.btn-promo:hover { background:rgba(196,164,74,.22); }
+.btn-del { background:rgba(192,57,43,.12); color:#E57373; }
+.btn-del:hover { background:rgba(192,57,43,.25); }
+.btn-new { font-size:.62rem; letter-spacing:.16em; text-transform:uppercase; background:var(--bdx); color:var(--cream); border:none; padding:.7rem 1.4rem; cursor:pointer; transition:background var(--e); font-family:var(--fb); }
+.btn-new:hover { background:var(--bdx-l); }
+.pill { font-size:.5rem; letter-spacing:.12em; text-transform:uppercase; padding:.2rem .5rem; display:inline-block; margin-left:.3rem; vertical-align:middle; }
+.pill-or { background:var(--or); color:var(--bg); }
+.pill-green { background:var(--green); color:#fff; }
+.pill-red { background:rgba(192,57,43,.25); color:#E57373; }
+
+/* DEG CARDS */
+.deg-grid { display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; }
+.dcrd { background:var(--bg2); border:1px solid rgba(250,240,220,.08); border-left:3px solid var(--or); padding:1.5rem; transition:border-color var(--e); }
+.dcrd.past { border-left-color:rgba(250,240,220,.15); opacity:.65; }
+.dcrd-day { font-family:var(--fd); font-size:2.2rem; font-weight:300; color:var(--or); line-height:1; }
+.dcrd-mon { font-size:.55rem; letter-spacing:.2em; text-transform:uppercase; color:rgba(250,240,220,.35); margin-bottom:.8rem; }
+.dcrd-title { font-family:var(--fd); font-size:1.1rem; font-style:italic; color:var(--cream); margin-bottom:.3rem; }
+.dcrd-meta { font-size:.7rem; color:var(--gris); }
+
+/* MODAL */
+.modal-bg { display:none; position:fixed; inset:0; z-index:800; background:rgba(12,9,6,.88); backdrop-filter:blur(4px); align-items:center; justify-content:center; padding:2rem; }
+.modal-bg.on { display:flex; }
+.modal-box { background:var(--bg2); border:1px solid rgba(250,240,220,.1); padding:2.5rem; max-width:660px; width:100%; max-height:88vh; overflow-y:auto; position:relative; }
+.modal-title { font-family:var(--fd); font-size:1.5rem; font-style:italic; color:var(--cream); margin-bottom:1.8rem; padding-bottom:1rem; border-bottom:1px solid rgba(250,240,220,.1); }
+.modal-close { position:absolute; top:1.2rem; right:1.2rem; background:none; border:none; cursor:pointer; font-size:1.3rem; color:var(--gris); transition:color var(--e); }
+.modal-close:hover { color:var(--cream); }
+
+/* FORM */
+.frow { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:1rem; }
+.frow.full { grid-template-columns:1fr; }
+.fg { display:flex; flex-direction:column; gap:.35rem; }
+.fg label { font-size:.56rem; letter-spacing:.18em; text-transform:uppercase; color:var(--gris); }
+.fg input, .fg select, .fg textarea {
+  font-family:var(--fb); font-size:.85rem; color:var(--cream); background:var(--bg3);
+  border:1px solid rgba(250,240,220,.12); padding:.7rem .9rem; outline:none; width:100%;
+  transition:border-color var(--e);
+}
+.fg input:focus, .fg select:focus, .fg textarea:focus { border-color:rgba(196,164,74,.45); }
+.fg select option { background:var(--bg3); }
+.fg textarea { resize:vertical; min-height:90px; }
+.form-actions { display:flex; gap:.8rem; margin-top:1.8rem; padding-top:1.2rem; border-top:1px solid rgba(250,240,220,.1); }
+.btn-save { flex:1; font-size:.65rem; letter-spacing:.18em; text-transform:uppercase; background:var(--bdx); color:var(--cream); border:none; padding:.85rem; cursor:pointer; transition:background var(--e); font-family:var(--fb); }
+.btn-save:hover { background:var(--bdx-l); }
+.btn-cancel { font-size:.65rem; letter-spacing:.18em; text-transform:uppercase; background:rgba(250,240,220,.07); color:var(--gris); border:none; padding:.85rem 1.4rem; cursor:pointer; font-family:var(--fb); transition:all var(--e); }
+.btn-cancel:hover { background:rgba(250,240,220,.12); color:var(--cream); }
+
+/* TOAST */
+#toast { position:fixed; bottom:2rem; right:2rem; padding:.75rem 1.5rem; font-size:.68rem; letter-spacing:.06em; z-index:2000; opacity:0; transition:opacity .3s; pointer-events:none; }
+#toast.ok { background:var(--green); color:#fff; }
+#toast.err { background:var(--red); color:#fff; }
+
+.empty-state { color:var(--gris); font-style:italic; padding:2rem 0; grid-column:1/-1; font-family:var(--fd); font-size:1rem; }
+
+
+
+/* ── ADMIN SIDEBAR LOGO ── */
+.nav-logo-img{height:36px;width:auto;display:block;flex-shrink:0}
+.nav-text-img{height:22px;width:auto;display:block}
+
+</style>
+</head>
+<body>
+
+<!-- ── GATE ── -->
+<div id="gate">
+  <div class="gate-box">
+    <div class="gate-logo">Andivino</div>
+    <span class="gate-sub">Interface Admin</span>
+    <label class="gate-lbl">Mot de passe</label>
+    <input class="gate-input" type="password" id="pwInput" placeholder="••••••••">
+    <button class="btn-gate" id="btnLogin">Accéder</button>
+    <div class="gate-err" id="gErr">Mot de passe incorrect.</div>
+    <div class="gate-hint">Défaut : <code>andivino2025</code></div>
+  </div>
+</div>
+
+<!-- ── APP ── -->
+<div id="app">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sb-brand">
+      <div style="display:flex;align-items:center;gap:.8rem">
+        <img src="logo-sans-fond.png" alt="Andivino" class="nav-logo-img">
+        <div>
+          <div class="sb-brand-name">Andivino</div>
+          <span class="sb-brand-sub">Admin</span>
+        </div>
+      </div>
+    </div>
+    </div>
+    </div>
+    </div>
+    <div class="sb-section">Contenu</div>
+    <div class="sb-link active" data-panel="dashboard">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      Tableau de bord
+    </div>
+    <div class="sb-link" data-panel="wines">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 3H16L19 9C19 14 15.5 18 12 18C8.5 18 5 14 5 9L8 3Z"/><line x1="12" y1="18" x2="12" y2="21"/><line x1="8" y1="21" x2="16" y2="21"/></svg>
+      Cuvées &amp; Prix
+    </div>
+    <div class="sb-link" data-panel="degustations">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Dégustations
+    </div>
+    <div class="sb-link" data-panel="chroniques">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      Chroniques
+    </div>
+    <div class="sb-bottom">
+      <a class="sb-ext" href="index.html" target="_blank">→ Voir le site</a>
+      <a class="sb-ext" href="commande.html" target="_blank">→ Page commande</a>
+      <button class="sb-logout" id="btnLogout">Déconnexion</button>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div class="main-area">
+
+    <!-- Dashboard -->
+    <div class="panel on" id="panel-dashboard">
+      <div class="panel-hd"><h1>Tableau de bord</h1></div>
+      <div class="stats-row" id="statsRow"></div>
+      <h2 style="font-family:var(--fd);font-size:1.2rem;font-style:italic;color:var(--cream);margin-bottom:1.2rem;font-weight:300">Prochaines dégustations</h2>
+      <div class="deg-grid" id="dashDeg"></div>
+    </div>
+
+    <!-- Wines -->
+    <div class="panel" id="panel-wines">
+      <div class="panel-hd">
+        <h1>Cuvées &amp; Prix</h1>
+        <button class="btn-new" id="btnNewWine">+ Ajouter une cuvée</button>
+      </div>
+      <div class="card-grid" id="wineCards"></div>
+    </div>
+
+    <!-- Degustations -->
+    <div class="panel" id="panel-degustations">
+      <div class="panel-hd">
+        <h1>Dégustations</h1>
+        <button class="btn-new" id="btnNewDeg">+ Ajouter une dégustation</button>
+      </div>
+      <div class="deg-grid" id="degCards"></div>
+    </div>
+
+    <!-- Chroniques -->
+    <div class="panel" id="panel-chroniques">
+      <div class="panel-hd">
+        <h1>Chroniques</h1>
+        <button class="btn-new" id="btnNewChron">+ Nouvelle chronique</button>
+      </div>
+      <div class="card-grid" id="chronCards"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── WINE MODAL ── -->
+<div class="modal-bg" id="wineModal">
+  <div class="modal-box">
+    <button class="modal-close" data-close="wineModal">✕</button>
+    <div class="modal-title" id="wmTitle">Cuvée</div>
+    <input type="hidden" id="wf-id">
+    <div class="frow">
+      <div class="fg"><label>Nom de la cuvée *</label><input id="wf-nom" type="text"></div>
+      <div class="fg"><label>Millésime *</label><input id="wf-millesime" type="number" min="1980" max="2030"></div>
+    </div>
+    <div class="frow">
+      <div class="fg"><label>Prix TTC (€) *</label><input id="wf-prix" type="number" step="0.5" min="0"></div>
+      <div class="fg"><label>Réduction (%)</label><input id="wf-reduction" type="number" min="0" max="80" placeholder="0"></div>
+    </div>
+    <div class="frow full">
+      <div class="fg"><label>Appellation</label><input id="wf-appellation" type="text"></div>
+    </div>
+    <div class="frow">
+      <div class="fg"><label>Cépages</label><input id="wf-cepages" type="text"></div>
+      <div class="fg"><label>Superficie</label><input id="wf-superficie" type="text"></div>
+    </div>
+    <div class="frow">
+      <div class="fg"><label>Élevage</label><input id="wf-elevage" type="text"></div>
+      <div class="fg"><label>Garde</label><input id="wf-garde" type="text"></div>
+    </div>
+    <div class="frow full">
+      <div class="fg"><label>Description</label><textarea id="wf-description" rows="4"></textarea></div>
+    </div>
+    <div class="frow">
+      <div class="fg"><label>Disponibilité</label>
+        <select id="wf-dispo">
+          <option value="true">Disponible à la vente</option>
+          <option value="false">Indisponible</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn-cancel" data-close="wineModal">Annuler</button>
+      <button class="btn-save" id="btnSaveWine">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── DEG MODAL ── -->
+<div class="modal-bg" id="degModal">
+  <div class="modal-box">
+    <button class="modal-close" data-close="degModal">✕</button>
+    <div class="modal-title" id="dmTitle">Dégustation</div>
+    <input type="hidden" id="df-id">
+    <div class="frow full">
+      <div class="fg"><label>Titre *</label><input id="df-titre" type="text"></div>
+    </div>
+    <div class="frow">
+      <div class="fg"><label>Date *</label><input id="df-date" type="date"></div>
+      <div class="fg"><label>Heure</label><input id="df-heure" type="text" placeholder="19h00"></div>
+    </div>
+    <div class="frow">
+      <div class="fg"><label>Lieu</label><input id="df-lieu" type="text"></div>
+      <div class="fg"><label>Adresse</label><input id="df-adresse" type="text"></div>
+    </div>
+    <div class="frow full">
+      <div class="fg"><label>Description</label><textarea id="df-description" rows="3"></textarea></div>
+    </div>
+    <div class="frow full">
+      <div class="fg"><label>Lien inscription (URL ou mailto:)</label><input id="df-url" type="text" placeholder="mailto:contact@andivino.fr"></div>
+    </div>
+    <div class="frow">
+      <div class="fg"><label>Statut</label>
+        <select id="df-passee">
+          <option value="false">À venir</option>
+          <option value="true">Passée</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn-cancel" data-close="degModal">Annuler</button>
+      <button class="btn-save" id="btnSaveDeg">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── CHRON MODAL ── -->
+<div class="modal-bg" id="chronModal">
+  <div class="modal-box">
+    <button class="modal-close" data-close="chronModal">✕</button>
+    <div class="modal-title" id="cmTitle">Chronique</div>
+    <input type="hidden" id="cf-id">
+    <div class="frow full">
+      <div class="fg"><label>Titre *</label><input id="cf-titre" type="text"></div>
+    </div>
+    <div class="frow">
+      <div class="fg"><label>Catégorie</label>
+        <select id="cf-categorie">
+          <option>Terroir</option>
+          <option>Éducation</option>
+          <option>Reportage</option>
+        </select>
+      </div>
+      <div class="fg"><label>Date</label><input id="cf-date" type="date"></div>
+    </div>
+    <div class="frow full">
+      <div class="fg"><label>Résumé (aperçu)</label><textarea id="cf-resume" rows="2"></textarea></div>
+    </div>
+    <div class="frow full">
+      <div class="fg"><label>Contenu (HTML autorisé)</label><textarea id="cf-contenu" rows="9" placeholder="&lt;p&gt;Premier paragraphe...&lt;/p&gt;"></textarea></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn-cancel" data-close="chronModal">Annuler</button>
+      <button class="btn-save" id="btnSaveChron">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ════════════════════════════════════════════
+//  DATA
+// ════════════════════════════════════════════
+var STORE = 'andivino_v1';
+var PASS  = 'andivino2025';
+var MN    = ['Jan','Fév','Mar','Avr','Mai','Jun','Jul','Aoû','Sep','Oct','Nov','Déc'];
+
+var SEED = {
+  wines: [
+    { id:'clos-2017',   nom:'Clos des Andes',          millesime:2017, prix:19, reduction:0, bodega:'Bodega Poesía', appellation:'Luján de Cuyo, Mendoza', cepages:'100% Malbec — Vendanges manuelles',           superficie:'2 ha plantés en 1935, franc de pied',  sol:'Sablo-argileux', fermentation:'Inox et fûts de chêne', elevage:'10 à 12 mois', garde:'15 ans', dispo:true,  description:"Le Clos des Andes dévoile un bouquet ample et expressif, marqué par des arômes de cerise noire mûre et de cassis, relevés d'une subtile note de chocolat noir. La bouche, mi-corsée, séduit par des tanins souples et harmonieux." },
+    { id:'helene-2016', nom:'Poésía — Cuvée Hélène',   millesime:2016, prix:35, reduction:0, bodega:'Bodega Poesía', appellation:'Luján de Cuyo, Mendoza', cepages:'60% Malbec — 40% Cabernet Sauvignon',        superficie:'1 ha planté en 1935, franc de pied',   sol:'Sablo-argileux', fermentation:'Inox et fûts de chêne', elevage:'16 à 18 mois', garde:'25 ans', dispo:true,  description:"D'une robe rouge sombre et brillante, le vin offre un nez subtil et complexe de framboise noire, moka et espresso. La finale, longue et persistante, repose sur des tanins nobles et harmonieux." },
+    { id:'poesia-2014', nom:'Poésía',                   millesime:2014, prix:38, reduction:0, bodega:'Bodega Poesía', appellation:'Luján de Cuyo, Mendoza', cepages:'60% Malbec — 40% Cabernet Sauvignon',        superficie:'13 ha plantés en 1935, franc de pied', sol:'Sablo-argileux', fermentation:'Inox et fûts de chêne', elevage:'18 à 24 mois', garde:'25 ans', dispo:true,  description:"Poésía s'exprime avec distinction et profondeur à travers une robe rouge rubis intense. Le nez mêle fruits rouges et noirs mûrs à des notes de pain grillé, café et cèdre. Finale longue, nette et raffinée." }
+  ],
+  degustations: [
+    { id:'d1', titre:'Dégustation Poesía — Paris',        date:'2026-06-20', heure:'19h00',       lieu:'Paris 8e',  adresse:'Sur inscription',   description:'Dégustation verticale des trois cuvées avec Gaspard et Hadrien.',     passee:false, url:'mailto:contact@andivino.fr' },
+    { id:'d2', titre:'Salon des Vins d'Argentine — Lyon', date:'2026-07-12', heure:'14h – 19h',   lieu:'Lyon 7e',   adresse:'Halle Girard',       description:'Andivino participe au salon des vins d'importation. Entrée libre.',  passee:false, url:null },
+    { id:'d3', titre:'Soirée privée — Bordeaux',           date:'2025-11-08', heure:'18h30',       lieu:'Bordeaux',  adresse:'Privé',              description:'Première dégustation Andivino à Bordeaux.',                           passee:true,  url:null }
+  ],
+  chroniques: [
+    { id:'c1', titre:'Mendoza vue de l'intérieur : comprendre le terroir andin',  categorie:'Terroir',    date:'2025-01-10', resume:'À 900 mètres d'altitude, entre sol sablo-argileux et sous-sol de graviers, la Bodega Poesía produit des vins d'une minéralité rare.',          contenu:'<p>Le terroir de Mendoza est singulier. À l'ouest, la Cordillère des Andes agit comme un mur climatique naturel.</p><p>Les vignes de la Bodega Poesía, plantées en 1935 en franc de pied, ont eu le temps de s'adapter à ce terroir exigeant et d'en révéler toutes les nuances.</p>' },
+    { id:'c2', titre:'Malbec & Cabernet : le grand assemblage argentin',            categorie:'Éducation',  date:'2025-02-14', resume:'Pourquoi associer le Malbec local au Cabernet bordelais ? La Bodega Poesía révèle sa philosophie d'assemblage.',                               contenu:'<p>L'assemblage Malbec-Cabernet Sauvignon est au cœur de l'identité de Bodega Poesía. Le Malbec apporte la profondeur de couleur et les tanins soyeux. Le Cabernet Sauvignon structure la finale.</p>' },
+    { id:'c3', titre:'Trois Français aux vendanges : le récit de Gaspard',         categorie:'Reportage',  date:'2025-03-01', resume:'Gaspard, Esteban et Hadrien racontent leurs premières vendanges à Luján de Cuyo.',                                                          contenu:'<p>C'était en été austral, sous un soleil de mars brûlant. Nous avions rejoint l'équipe de la Bodega Poesía pour les vendanges manuelles — un travail précis, exigeant, et profondément humain.</p>' }
+  ],
+  cart: []
+};
+
+function getData() {
+  try {
+    var r = localStorage.getItem(STORE);
+    if (!r) return JSON.parse(JSON.stringify(SEED));
+    var d = JSON.parse(r);
+    return {
+      wines:        d.wines        || SEED.wines,
+      degustations: d.degustations || SEED.degustations,
+      chroniques:   d.chroniques   || SEED.chroniques,
+      cart:         d.cart         || []
+    };
+  } catch(e) { return JSON.parse(JSON.stringify(SEED)); }
+}
+
+function saveData(d) {
+  try { localStorage.setItem(STORE, JSON.stringify(d)); } catch(e) {}
+}
+
+function calcPrix(w) {
+  if (!w.reduction) return w.prix;
+  return parseFloat((w.prix * (1 - w.reduction / 100)).toFixed(2));
+}
+
+function fmtDate(s) {
+  try { return new Date(s).toLocaleDateString('fr-FR', {day:'numeric', month:'long', year:'numeric'}); }
+  catch(e) { return s; }
+}
+
+function uid() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2,5);
+}
+
+// ════════════════════════════════════════════
+//  AUTH
+// ════════════════════════════════════════════
+document.getElementById('btnLogin').addEventListener('click', tryLogin);
+document.getElementById('pwInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') tryLogin();
+});
+document.getElementById('btnLogout').addEventListener('click', function() {
+  document.getElementById('gate').style.display = 'flex';
+  document.getElementById('app').classList.remove('on');
+  document.getElementById('pwInput').value = '';
+  document.getElementById('gErr').style.display = 'none';
+});
+
+function tryLogin() {
+  var pw = document.getElementById('pwInput').value;
+  if (pw === PASS) {
+    document.getElementById('gate').style.display = 'none';
+    document.getElementById('app').classList.add('on');
+    if (!localStorage.getItem(STORE)) saveData(JSON.parse(JSON.stringify(SEED)));
+    showPanel('dashboard');
+  } else {
+    document.getElementById('gErr').style.display = 'block';
+    document.getElementById('pwInput').value = '';
+    document.getElementById('pwInput').focus();
+  }
+}
+
+// ════════════════════════════════════════════
+//  NAVIGATION
+// ════════════════════════════════════════════
+document.querySelectorAll('.sb-link').forEach(function(el) {
+  el.addEventListener('click', function() {
+    showPanel(this.getAttribute('data-panel'));
+  });
+});
+
+function showPanel(name) {
+  document.querySelectorAll('.sb-link').forEach(function(el) {
+    el.classList.toggle('active', el.getAttribute('data-panel') === name);
+  });
+  document.querySelectorAll('.panel').forEach(function(el) {
+    el.classList.remove('on');
+  });
+  var p = document.getElementById('panel-' + name);
+  if (p) p.classList.add('on');
+  if (name === 'dashboard')   renderDashboard();
+  if (name === 'wines')       renderWines();
+  if (name === 'degustations') renderDegs();
+  if (name === 'chroniques')  renderChrons();
+}
+
+// ════════════════════════════════════════════
+//  TOAST
+// ════════════════════════════════════════════
+function toast(msg, isErr) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = isErr ? 'err' : 'ok';
+  t.style.opacity = '1';
+  setTimeout(function() { t.style.opacity = '0'; }, 2600);
+}
+
+// ════════════════════════════════════════════
+//  MODAL HELPERS
+// ════════════════════════════════════════════
+document.querySelectorAll('[data-close]').forEach(function(el) {
+  el.addEventListener('click', function() {
+    closeModal(this.getAttribute('data-close'));
+  });
+});
+document.querySelectorAll('.modal-bg').forEach(function(el) {
+  el.addEventListener('click', function(e) {
+    if (e.target === this) closeModal(this.id);
+  });
+});
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-bg.on').forEach(function(el) {
+      closeModal(el.id);
+    });
+  }
+});
+
+function openModal(id) {
+  document.getElementById(id).classList.add('on');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('on');
+  document.body.style.overflow = '';
+}
+
+// ════════════════════════════════════════════
+//  DASHBOARD
+// ════════════════════════════════════════════
+function renderDashboard() {
+  var d   = getData();
+  var now = new Date();
+  var upcoming = d.degustations.filter(function(x) {
+    return !x.passee && new Date(x.date) >= now;
+  });
+
+  var sr = document.getElementById('statsRow');
+  if (sr) {
+    sr.innerHTML =
+      stat(d.wines.length, 'Cuvées actives', '') +
+      stat(upcoming.length, 'Dégustations à venir', 'red') +
+      stat(d.chroniques.length, 'Chroniques publiées', 'green') +
+      stat(d.wines.filter(function(w){ return w.reduction > 0; }).length, 'Promotions actives', 'dim');
+  }
+
+  var dd = document.getElementById('dashDeg');
+  if (dd) {
+    if (!upcoming.length) {
+      dd.innerHTML = '<div class="empty-state">Aucune dégustation à venir.</div>';
+    } else {
+      var html = '';
+      upcoming.sort(function(a,b){ return new Date(a.date) - new Date(b.date); })
+        .forEach(function(deg) {
+          var dt = new Date(deg.date);
+          html += '<div class="dcrd">' +
+            '<div class="dcrd-day">' + dt.getDate() + '</div>' +
+            '<div class="dcrd-mon">' + MN[dt.getMonth()] + ' ' + dt.getFullYear() + '</div>' +
+            '<div class="dcrd-title">' + esc(deg.titre) + '</div>' +
+            '<div class="dcrd-meta">⏱ ' + esc(deg.heure) + ' · 📍 ' + esc(deg.lieu) + '</div>' +
+            '</div>';
+        });
+      dd.innerHTML = html;
+    }
+  }
+}
+
+function stat(val, lbl, cls) {
+  return '<div class="scard ' + cls + '"><div class="scard-val">' + val + '</div><div class="scard-lbl">' + lbl + '</div></div>';
+}
+
+// ════════════════════════════════════════════
+//  WINES
+// ════════════════════════════════════════════
+document.getElementById('btnNewWine').addEventListener('click', function() { openWineForm(null); });
+document.getElementById('btnSaveWine').addEventListener('click', saveWine);
+
+function renderWines() {
+  var d = getData();
+  var g = document.getElementById('wineCards');
+  if (!g) return;
+  if (!d.wines.length) { g.innerHTML = '<div class="empty-state">Aucune cuvée.</div>'; return; }
+  var html = '';
+  d.wines.forEach(function(w) {
+    var p   = calcPrix(w);
+    var hr  = w.reduction > 0;
+    var lbl = w.millesime + (hr ? ' <span class="pill pill-or">-' + w.reduction + '%</span>' : '');
+    var dis = w.dispo
+      ? '<span class="pill pill-green">Dispo</span>'
+      : '<span class="pill pill-red">Indispo</span>';
+    var pxHtml = hr
+      ? '<span class="crd-old">' + w.prix + ' €</span>' + p + ' €'
+      : p + ' €';
+    html += '<div class="crd">' +
+      '<div class="crd-top">' +
+        '<div>' +
+          '<div class="crd-label">' + lbl + ' ' + dis + '</div>' +
+          '<div class="crd-name">' + esc(w.nom) + '</div>' +
+          '<div class="crd-meta">' + esc(w.bodega) + '</div>' +
+        '</div>' +
+        '<div class="crd-price">' + pxHtml + '</div>' +
+      '</div>' +
+      '<div class="crd-meta">' + esc(w.cepages) + '</div>' +
+      '<div class="crd-actions">' +
+        '<button class="btn-sm btn-edit" data-edit-wine="' + w.id + '">✎ Modifier</button>' +
+        '<button class="btn-sm btn-promo" data-promo-wine="' + w.id + '">' + (hr ? '✕ Retirer promo' : '% Promotion') + '</button>' +
+        '<button class="btn-sm btn-del" data-del-wine="' + w.id + '">✕ Supprimer</button>' +
+      '</div>' +
+      '</div>';
+  });
+  g.innerHTML = html;
+
+  g.querySelectorAll('[data-edit-wine]').forEach(function(el) {
+    el.addEventListener('click', function() { openWineForm(this.getAttribute('data-edit-wine')); });
+  });
+  g.querySelectorAll('[data-promo-wine]').forEach(function(el) {
+    el.addEventListener('click', function() { togglePromo(this.getAttribute('data-promo-wine')); });
+  });
+  g.querySelectorAll('[data-del-wine]').forEach(function(el) {
+    el.addEventListener('click', function() { deleteItem('wines', this.getAttribute('data-del-wine'), renderWines); });
+  });
+}
+
+function openWineForm(id) {
+  var d = getData();
+  var w = id ? d.wines.find(function(x){ return x.id === id; }) : null;
+  document.getElementById('wmTitle').textContent = w ? 'Modifier la cuvée' : 'Nouvelle cuvée';
+  document.getElementById('wf-id').value          = w ? w.id : '';
+  document.getElementById('wf-nom').value         = w ? w.nom : '';
+  document.getElementById('wf-millesime').value   = w ? w.millesime : (new Date().getFullYear() - 1);
+  document.getElementById('wf-prix').value        = w ? w.prix : '';
+  document.getElementById('wf-reduction').value   = w ? w.reduction : 0;
+  document.getElementById('wf-appellation').value = w ? w.appellation : '';
+  document.getElementById('wf-cepages').value     = w ? w.cepages : '';
+  document.getElementById('wf-superficie').value  = w ? w.superficie : '';
+  document.getElementById('wf-elevage').value     = w ? w.elevage : '';
+  document.getElementById('wf-garde').value       = w ? w.garde : '';
+  document.getElementById('wf-description').value = w ? w.description : '';
+  document.getElementById('wf-dispo').value       = w ? (w.dispo ? 'true' : 'false') : 'true';
+  openModal('wineModal');
+}
+
+function saveWine() {
+  var id  = document.getElementById('wf-id').value;
+  var nom = document.getElementById('wf-nom').value.trim();
+  var mil = parseInt(document.getElementById('wf-millesime').value, 10);
+  var px  = parseFloat(document.getElementById('wf-prix').value);
+  if (!nom || !mil || !px) { toast('Remplissez les champs obligatoires (*)', true); return; }
+  var d = getData();
+  var wine = {
+    id:           id || uid(),
+    nom:          nom,
+    millesime:    mil,
+    prix:         px,
+    reduction:    parseFloat(document.getElementById('wf-reduction').value) || 0,
+    bodega:       'Bodega Poesía',
+    appellation:  document.getElementById('wf-appellation').value,
+    cepages:      document.getElementById('wf-cepages').value,
+    superficie:   document.getElementById('wf-superficie').value,
+    sol:          'Sablo-argileux',
+    fermentation: 'Inox et fûts de chêne',
+    elevage:      document.getElementById('wf-elevage').value,
+    garde:        document.getElementById('wf-garde').value,
+    description:  document.getElementById('wf-description').value,
+    dispo:        document.getElementById('wf-dispo').value === 'true'
+  };
+  if (id) {
+    var i = d.wines.findIndex(function(x){ return x.id === id; });
+    if (i > -1) d.wines[i] = wine;
+  } else {
+    d.wines.push(wine);
+  }
+  saveData(d);
+  closeModal('wineModal');
+  renderWines();
+  toast('✓ Cuvée enregistrée');
+}
+
+function togglePromo(id) {
+  var d = getData();
+  var w = d.wines.find(function(x){ return x.id === id; });
+  if (!w) return;
+  if (w.reduction > 0) {
+    w.reduction = 0;
+    saveData(d); renderWines(); toast('Promotion retirée');
+  } else {
+    var r = prompt('Réduction en % (ex: 10) :');
+    if (!r || isNaN(r) || r <= 0 || r > 80) { toast('Valeur invalide', true); return; }
+    w.reduction = parseFloat(r);
+    saveData(d); renderWines(); toast('Promotion -' + r + '% appliquée');
+  }
+}
+
+// ════════════════════════════════════════════
+//  DÉGUSTATIONS
+// ════════════════════════════════════════════
+document.getElementById('btnNewDeg').addEventListener('click', function() { openDegForm(null); });
+document.getElementById('btnSaveDeg').addEventListener('click', saveDeg);
+
+function renderDegs() {
+  var d   = getData();
+  var g   = document.getElementById('degCards');
+  if (!g) return;
+  if (!d.degustations.length) { g.innerHTML = '<div class="empty-state">Aucune dégustation.</div>'; return; }
+  var sorted = d.degustations.slice().sort(function(a,b){ return new Date(a.date) - new Date(b.date); });
+  var html = '';
+  sorted.forEach(function(deg) {
+    var dt   = new Date(deg.date);
+    var past = dt < new Date() || deg.passee;
+    html += '<div class="dcrd' + (past ? ' past' : '') + '">' +
+      '<div class="dcrd-day">'   + dt.getDate() + '</div>' +
+      '<div class="dcrd-mon">'   + MN[dt.getMonth()] + ' ' + dt.getFullYear() + '</div>' +
+      '<div class="dcrd-title">' + esc(deg.titre) + '</div>' +
+      '<div class="dcrd-meta">'  + esc(deg.heure) + ' · ' + esc(deg.lieu) + '</div>' +
+      (past ? '<div style="margin-top:.5rem"><span class="pill pill-or">Passée</span></div>' : '') +
+      '<div class="crd-actions">' +
+        '<button class="btn-sm btn-edit" data-edit-deg="' + deg.id + '">✎ Modifier</button>' +
+        '<button class="btn-sm btn-del"  data-del-deg="'  + deg.id + '">✕ Supprimer</button>' +
+      '</div>' +
+      '</div>';
+  });
+  g.innerHTML = html;
+  g.querySelectorAll('[data-edit-deg]').forEach(function(el) {
+    el.addEventListener('click', function() { openDegForm(this.getAttribute('data-edit-deg')); });
+  });
+  g.querySelectorAll('[data-del-deg]').forEach(function(el) {
+    el.addEventListener('click', function() { deleteItem('degustations', this.getAttribute('data-del-deg'), renderDegs); });
+  });
+}
+
+function openDegForm(id) {
+  var d   = getData();
+  var deg = id ? d.degustations.find(function(x){ return x.id === id; }) : null;
+  document.getElementById('dmTitle').textContent    = deg ? 'Modifier la dégustation' : 'Nouvelle dégustation';
+  document.getElementById('df-id').value            = deg ? deg.id : '';
+  document.getElementById('df-titre').value         = deg ? deg.titre : '';
+  document.getElementById('df-date').value          = deg ? deg.date : '';
+  document.getElementById('df-heure').value         = deg ? deg.heure : '';
+  document.getElementById('df-lieu').value          = deg ? deg.lieu : '';
+  document.getElementById('df-adresse').value       = deg ? deg.adresse : '';
+  document.getElementById('df-description').value   = deg ? deg.description : '';
+  document.getElementById('df-url').value           = deg ? (deg.url || '') : '';
+  document.getElementById('df-passee').value        = deg ? (deg.passee ? 'true' : 'false') : 'false';
+  openModal('degModal');
+}
+
+function saveDeg() {
+  var id    = document.getElementById('df-id').value;
+  var titre = document.getElementById('df-titre').value.trim();
+  var date  = document.getElementById('df-date').value;
+  if (!titre || !date) { toast('Titre et date requis', true); return; }
+  var d   = getData();
+  var deg = {
+    id:          id || uid(),
+    titre:       titre,
+    date:        date,
+    heure:       document.getElementById('df-heure').value,
+    lieu:        document.getElementById('df-lieu').value,
+    adresse:     document.getElementById('df-adresse').value,
+    description: document.getElementById('df-description').value,
+    url:         document.getElementById('df-url').value || null,
+    passee:      document.getElementById('df-passee').value === 'true'
+  };
+  if (id) {
+    var i = d.degustations.findIndex(function(x){ return x.id === id; });
+    if (i > -1) d.degustations[i] = deg;
+  } else {
+    d.degustations.push(deg);
+  }
+  saveData(d);
+  closeModal('degModal');
+  renderDegs();
+  toast('✓ Dégustation enregistrée');
+}
+
+// ════════════════════════════════════════════
+//  CHRONIQUES
+// ════════════════════════════════════════════
+document.getElementById('btnNewChron').addEventListener('click', function() { openChronForm(null); });
+document.getElementById('btnSaveChron').addEventListener('click', saveChron);
+
+function renderChrons() {
+  var d = getData();
+  var g = document.getElementById('chronCards');
+  if (!g) return;
+  if (!d.chroniques.length) { g.innerHTML = '<div class="empty-state">Aucune chronique.</div>'; return; }
+  var html = '';
+  d.chroniques.forEach(function(c) {
+    html += '<div class="crd">' +
+      '<div class="crd-label">' + esc(c.categorie) + ' · ' + fmtDate(c.date) + '</div>' +
+      '<div class="crd-name">'  + esc(c.titre) + '</div>' +
+      '<div class="crd-meta" style="margin-top:.5rem">' + esc((c.resume || '').slice(0, 110)) + '…</div>' +
+      '<div class="crd-actions">' +
+        '<button class="btn-sm btn-edit" data-edit-chron="' + c.id + '">✎ Modifier</button>' +
+        '<button class="btn-sm btn-del"  data-del-chron="'  + c.id + '">✕ Supprimer</button>' +
+      '</div>' +
+      '</div>';
+  });
+  g.innerHTML = html;
+  g.querySelectorAll('[data-edit-chron]').forEach(function(el) {
+    el.addEventListener('click', function() { openChronForm(this.getAttribute('data-edit-chron')); });
+  });
+  g.querySelectorAll('[data-del-chron]').forEach(function(el) {
+    el.addEventListener('click', function() { deleteItem('chroniques', this.getAttribute('data-del-chron'), renderChrons); });
+  });
+}
+
+function openChronForm(id) {
+  var d = getData();
+  var c = id ? d.chroniques.find(function(x){ return x.id === id; }) : null;
+  document.getElementById('cmTitle').textContent  = c ? 'Modifier la chronique' : 'Nouvelle chronique';
+  document.getElementById('cf-id').value          = c ? c.id : '';
+  document.getElementById('cf-titre').value       = c ? c.titre : '';
+  document.getElementById('cf-categorie').value   = c ? c.categorie : 'Terroir';
+  document.getElementById('cf-date').value        = c ? c.date : new Date().toISOString().slice(0,10);
+  document.getElementById('cf-resume').value      = c ? c.resume : '';
+  document.getElementById('cf-contenu').value     = c ? c.contenu : '';
+  openModal('chronModal');
+}
+
+function saveChron() {
+  var id    = document.getElementById('cf-id').value;
+  var titre = document.getElementById('cf-titre').value.trim();
+  if (!titre) { toast('Titre requis', true); return; }
+  var d  = getData();
+  var ch = {
+    id:        id || uid(),
+    titre:     titre,
+    categorie: document.getElementById('cf-categorie').value,
+    date:      document.getElementById('cf-date').value,
+    resume:    document.getElementById('cf-resume').value,
+    contenu:   document.getElementById('cf-contenu').value
+  };
+  if (id) {
+    var i = d.chroniques.findIndex(function(x){ return x.id === id; });
+    if (i > -1) d.chroniques[i] = ch;
+  } else {
+    d.chroniques.push(ch);
+  }
+  saveData(d);
+  closeModal('chronModal');
+  renderChrons();
+  toast('✓ Chronique enregistrée');
+}
+
+// ════════════════════════════════════════════
+//  SHARED DELETE
+// ════════════════════════════════════════════
+function deleteItem(collection, id, refresh) {
+  if (!confirm('Supprimer cet élément ?')) return;
+  var d = getData();
+  d[collection] = d[collection].filter(function(x){ return x.id !== id; });
+  saveData(d);
+  refresh();
+  toast('Élément supprimé');
+}
+
+// ════════════════════════════════════════════
+//  UTILS
+// ════════════════════════════════════════════
+function esc(s) {
+  if (!s) return '';
+  return String(s)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>
